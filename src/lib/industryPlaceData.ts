@@ -164,7 +164,7 @@ export const INDUSTRY_PLACE_LIST: readonly IndustryPlaceProfile[] = [
     ],
     relatedPostSlugs: [
       'clinic-hospital-place-rank-guide',
-      'medical-ad-law-violation-penalty-guide',
+      'gangnam-dental-naver-place-top20-benchmark-2026',
       'naver-booking-coupon-place-score',
     ],
   },
@@ -286,8 +286,8 @@ export const INDUSTRY_PLACE_LIST: readonly IndustryPlaceProfile[] = [
       },
     ],
     relatedPostSlugs: [
+      'gangnam-dental-naver-place-top20-benchmark-2026',
       'clinic-hospital-place-rank-guide',
-      'medical-ad-law-violation-penalty-guide',
       'naver-place-five-keywords-guide',
     ],
   },
@@ -410,8 +410,8 @@ export const INDUSTRY_PLACE_LIST: readonly IndustryPlaceProfile[] = [
     ],
     relatedPostSlugs: [
       'clinic-hospital-place-rank-guide',
-      'naver-place-save-count-boost',
-      'medical-ad-law-violation-penalty-guide',
+      'naver-map-save-count-growth-strategy',
+      'smart-place-description-2000-char-seo-writing',
     ],
   },
   {
@@ -533,7 +533,7 @@ export const INDUSTRY_PLACE_LIST: readonly IndustryPlaceProfile[] = [
     ],
     relatedPostSlugs: [
       'restaurant-cafe-photo-review-tips',
-      'naver-place-save-count-boost',
+      'naver-map-save-count-growth-strategy',
       'naver-receipt-review-qr-code-generator-free',
     ],
   },
@@ -655,9 +655,9 @@ export const INDUSTRY_PLACE_LIST: readonly IndustryPlaceProfile[] = [
       },
     ],
     relatedPostSlugs: [
+      'seongsu-cafe-naver-place-top20-benchmark-2026',
       'restaurant-cafe-photo-review-tips',
       'naver-map-save-count-growth-strategy',
-      'smart-place-description-2000-char-seo-writing',
     ],
   },
   {
@@ -1148,8 +1148,8 @@ export const INDUSTRY_PLACE_LIST: readonly IndustryPlaceProfile[] = [
     ],
     relatedPostSlugs: [
       'lawyer-tax-place-ranking-mastery',
-      'lawyer-advertising-compliance-case-study-2026',
-      'lawyer-blog-agency-risk-fine-penalty',
+      'smart-place-description-2000-char-seo-writing',
+      'naver-place-rank-checker-free',
     ],
   },
   {
@@ -1271,8 +1271,8 @@ export const INDUSTRY_PLACE_LIST: readonly IndustryPlaceProfile[] = [
     ],
     relatedPostSlugs: [
       'lawyer-tax-place-ranking-mastery',
-      'tax-accountant-first-year-blog-mistakes',
-      'tax-accountant-tax-audit-lead-magnet-system',
+      'smart-place-top-setting-checklist',
+      'naver-place-five-keywords-guide',
     ],
   },
 ] as const

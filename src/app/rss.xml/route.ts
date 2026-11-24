@@ -22,7 +22,7 @@ function toRfc822(dateInput: string): string {
 
 export async function GET() {
   const baseUrl = 'https://www.postsyncapp.com'
-  const buildDate = new Date('2026-11-13T09:00:00.000Z').toUTCString()
+  const buildDate = new Date('2026-11-24T09:00:00.000Z').toUTCString()
 
   const coreAndIndustryItems = [
     {
@@ -54,14 +54,6 @@ export async function GET() {
       link: `${baseUrl}/reply`,
       description:
         '상세설명 2,000자 초안과 영수증 리뷰 맞춤 답글 3종, 주간 새소식 공지를 회원가입 없이 무료로 작성합니다.',
-      pubDate: buildDate,
-      category: '무료 웹툴',
-    },
-    {
-      title: 'ChatGPT·노션 네이버 블로그 서식 1초 변환기 (SmartEditor ONE)',
-      link: `${baseUrl}/convert`,
-      description:
-        'ChatGPT·노션 마크다운 소제목과 표를 네이버 블로그 스마트에디터 ONE 깨짐 없는 HTML 서식으로 변환합니다.',
       pubDate: buildDate,
       category: '무료 웹툴',
     },

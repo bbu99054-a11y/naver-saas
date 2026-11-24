@@ -103,29 +103,6 @@ const CORE_PLACE_TOOLS = [
   },
 ]
 
-const SECONDARY_UTILITIES = [
-  {
-    name: '블로그 스마트에디터 ONE 서식 변환기',
-    href: '/convert',
-    desc: 'ChatGPT·노션 마크다운을 네이버 블로그 서식으로 원클릭 변환',
-  },
-  {
-    name: '상세페이지 자동 분할 & 리사이징 스튜디오',
-    href: '/crop',
-    desc: '스마트스토어·쿠팡 규격 무손실 이미지 슬라이서',
-  },
-  {
-    name: '채용 포털별 자소서 글자수 & 바이트 계산기',
-    href: '/byte',
-    desc: '네이버 블로그 및 주요 포털 글자수·바이트 계산',
-  },
-  {
-    name: '공공기관 HWPX 무설치 브라우저 뷰어',
-    href: '/hwpx',
-    desc: '서버 업로드 없는 로컬 메모리 HWPX 본문 추출',
-  },
-]
-
 const EDITORIAL_FAQS = [
   {
     q: '내 스마트폰으로 매일 직접 네이버에 우리 가게를 검색하면 왜 순위에 불리한가요?',
@@ -150,27 +127,24 @@ const EDITORIAL_FAQS = [
 ]
 
 export default function HomePage() {
-  const placePosts = blogPosts.filter((p) => p.categoryLabel === '스마트플레이스')
-  const complianceAndSeoPosts = blogPosts.filter((p) => p.categoryLabel !== '스마트플레이스')
-
   const featuredPosts = [
-    blogPosts.find((p) => p.slug === 'naver-place-rank-algorithm-2026') || placePosts[0],
-    blogPosts.find((p) => p.slug === 'naver-place-rank-checker-free') || placePosts[1] || complianceAndSeoPosts[0],
+    blogPosts.find((p) => p.slug === 'gangnam-dental-naver-place-top20-benchmark-2026') || blogPosts[0],
+    blogPosts.find((p) => p.slug === 'naver-place-rank-checker-free') || blogPosts[1] || blogPosts[0],
   ].filter(Boolean)
 
   const prioritySlugs = [
+    'gangnam-dental-naver-place-top20-benchmark-2026',
+    'seongsu-cafe-naver-place-top20-benchmark-2026',
     'naver-place-rank-checker-free',
-    'naver-place-rank-check-how-to-guide',
     'naver-receipt-review-qr-code-generator-free',
-    'naver-place-rank-check-program-vs-web',
-    'smart-place-top-setting-checklist',
-    'place-rank-drop-causes-and-fix',
+    'place-store-name-change-impact',
+    'smart-place-description-2000-char-seo-writing',
   ]
   const curatedPlacePosts = [
     ...prioritySlugs
-      .map((s) => placePosts.find((p) => p.slug === s))
+      .map((s) => blogPosts.find((p) => p.slug === s))
       .filter((p): p is NonNullable<typeof p> => Boolean(p)),
-    ...placePosts.filter((p) => !prioritySlugs.includes(p.slug)),
+    ...blogPosts.filter((p) => !prioritySlugs.includes(p.slug)),
   ].slice(0, 6)
 
   const jsonLd = {
@@ -703,17 +677,14 @@ export default function HomePage() {
               </ul>
             </div>
 
-            {/* 소상공인 실무 유틸리티 안전 보존 구역 */}
+            {/* 주요 업종별 플레이스 진단 허브 */}
             <div className="md:col-span-2 space-y-2.5">
-              <div className="font-semibold text-[#1F2328] text-xs">소상공인 실무 유틸리티</div>
-              <ul className="space-y-1.5 text-xs text-slate-400">
-                {SECONDARY_UTILITIES.map((util) => (
-                  <li key={util.href}>
-                    <Link href={util.href} className="hover:text-[#1F2328] transition" title={util.desc}>
-                      {util.name}
-                    </Link>
-                  </li>
-                ))}
+              <div className="font-semibold text-[#1F2328] text-xs">업종별 플레이스 기준</div>
+              <ul className="space-y-1.5 text-xs text-slate-500">
+                <li><Link href="/place/clinic" className="hover:text-[#1F2328] transition">병·의원 플레이스</Link></li>
+                <li><Link href="/place/dental" className="hover:text-[#1F2328] transition">치과 플레이스</Link></li>
+                <li><Link href="/place/cafe" className="hover:text-[#1F2328] transition">카페·베이커리</Link></li>
+                <li><Link href="/place/restaurant" className="hover:text-[#1F2328] transition">음식점·맛집</Link></li>
                 <li>
                   <Link href="/tools" className="hover:text-[#1F2328] transition font-medium">
                     전체 도구 모음 보기 →

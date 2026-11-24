@@ -1367,14 +1367,14 @@ export default function AdLaw2026Page() {
           {/* 하단 안내 및 소프트 CTA */}
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
             <p className="text-xs text-slate-300">
-              💡 <strong>스마트에디터 원클릭 복사</strong> 버튼을 누르면 인포박스, 표, 벤토 카드까지 서식 깨짐 없이 100% 복사됩니다.
+              <strong className="text-white">금칙어 사전 스캔</strong>으로 플레이스 소개글과 원고의 심의 위반 위험을 등록 전에 바로 점검할 수 있습니다.
             </p>
             <Link
-              href="/convert"
+              href="/adcheck"
               style={{ backgroundColor: '#4f46e5', color: '#ffffff' }}
               className="px-5 py-2.5 rounded-xl font-black text-xs shadow-lg transition flex items-center gap-1.5 hover:bg-indigo-600 cursor-pointer whitespace-nowrap"
             >
-              <span>스마트에디터 서식 변환기 바로가기</span>
+              <span>광고법 금칙어 검사기 바로가기</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>

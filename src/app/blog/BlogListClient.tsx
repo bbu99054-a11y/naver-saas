@@ -45,10 +45,10 @@ interface BlogListClientProps {
 
 const CURATED_CATEGORIES = [
   { id: 'all', label: '전체 보기' },
-  { id: 'place', label: '📍 스마트플레이스' },
-  { id: 'strategy', label: '🔑 마케팅 전략 & C-Rank' },
-  { id: 'medical', label: '🩺 병의원 · 로컬매장' },
-  { id: 'pro', label: '⚖️ 전문직(법무·세무)' },
+  { id: 'rank', label: '순위 · 알고리즘' },
+  { id: 'review', label: '리뷰 · QR · 답글' },
+  { id: 'policy', label: '상세설명 · 정책' },
+  { id: 'industry', label: '상권 실측 · 업종' },
 ] as const
 
 export default function BlogListClient({ posts, industries }: BlogListClientProps) {
@@ -57,20 +57,8 @@ export default function BlogListClient({ posts, industries }: BlogListClientProp
 
   const filteredPosts = useMemo(() => {
     return posts.filter((post) => {
-      let matchCategory = false
-      if (selectedCategory === 'all') {
-        matchCategory = true
-      } else if (selectedCategory === 'place') {
-        matchCategory = post.categoryLabel === '스마트플레이스'
-      } else if (selectedCategory === 'strategy') {
-        matchCategory = post.category === 'strategy' && post.categoryLabel !== '스마트플레이스'
-      } else if (selectedCategory === 'medical') {
-        matchCategory = post.category === 'medical'
-      } else if (selectedCategory === 'pro') {
-        matchCategory = ['lawyer', 'tax', 'labor', 'admin'].includes(post.category)
-      } else {
-        matchCategory = post.category === selectedCategory
-      }
+      const matchCategory =
+        selectedCategory === 'all' ? true : post.category === selectedCategory
 
       const q = searchQuery.trim().toLowerCase()
       const matchQuery =

@@ -27,16 +27,12 @@ const CORE_STATIC_PATHS = [
   "/place",
   "/tools",
   "/blog",
-  "/convert",
   "/adcheck",
   "/utm",
   "/reply",
-  "/crop",
-  "/byte",
   "/guide/ad-law-2026",
   "/about",
   "/contact",
-  "/hwpx",
   "/rss.xml",
 ];
 

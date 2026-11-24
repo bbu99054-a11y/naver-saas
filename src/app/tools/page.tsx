@@ -11,9 +11,6 @@ import {
   ChevronRight,
   CheckCircle2,
   Zap,
-  Scissors,
-  Binary,
-  FileText,
 } from 'lucide-react';
 import GlobalHeader from '@/components/common/GlobalHeader';
 import HeroPlaceSearch from '@/components/home/HeroPlaceSearch';
@@ -105,43 +102,8 @@ const CORE_TOOLS = [
   },
 ];
 
-const UTILITY_TOOLS = [
-  {
-    id: 'convert',
-    title: '블로그 스마트에디터 서식 변환기',
-    badge: 'ONE 서식 호환',
-    href: '/convert',
-    icon: Layers,
-    desc: 'ChatGPT·노션 마크다운을 네이버 블로그 스마트에디터 ONE 서식으로 원클릭 변환 및 복사합니다.',
-  },
-  {
-    id: 'crop',
-    title: '상세페이지 분할 & 크롭 스튜디오',
-    badge: '무손실 이미지 슬라이서',
-    href: '/crop',
-    icon: Scissors,
-    desc: '스마트스토어·상세페이지 규격에 맞게 이미지를 고화질로 자동 분할 및 리사이징합니다.',
-  },
-  {
-    id: 'byte',
-    title: '포털별 글자수 & 바이트 계산기',
-    badge: '네이버 공식 기준',
-    href: '/byte',
-    icon: Binary,
-    desc: '네이버 블로그 및 주요 포털 기준 공백 포함/제외 글자수와 바이트 수를 실시간 계산합니다.',
-  },
-  {
-    id: 'hwpx',
-    title: '공공기관 HWPX 무설치 뷰어',
-    badge: '로컬 메모리 추출',
-    href: '/hwpx',
-    icon: FileText,
-    desc: '소상공인 지원사업 등 공공기관 한글(HWPX) 문서를 별도 설치 없이 브라우저에서 즉시 열람합니다.',
-  },
-];
-
 export default function ToolsHubPage() {
-  const allTools = [...CORE_TOOLS, ...UTILITY_TOOLS];
+  const allTools = CORE_TOOLS;
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
@@ -295,48 +257,6 @@ export default function ToolsHubPage() {
           })}
         </div>
 
-        {/* 🛠️ 소상공인 실무 보조 유틸리티 섹션 */}
-        <div className="mb-16">
-          <div className="mb-6">
-            <h2 className="text-lg sm:text-xl font-bold text-[#1F2328] mt-0.5">
-              소상공인 &amp; 마케터 실무 보조 유틸리티
-            </h2>
-            <p className="text-xs sm:text-sm text-[#57606a] mt-1">
-              매장 운영과 콘텐츠 발행에 필요한 초경량 웹툴 모음입니다.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {UTILITY_TOOLS.map((u) => {
-              const Icon = u.icon;
-              return (
-                <Link
-                  key={u.id}
-                  href={u.href}
-                  className="p-5 rounded-2xl bg-white border border-slate-200 hover:border-blue-400 hover:shadow-sm transition-[border-color,box-shadow] group flex flex-col justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-                >
-                  <div>
-                    <div className="w-9 h-9 rounded-xl bg-slate-100 group-hover:bg-blue-50 group-hover:text-blue-600 text-slate-600 flex items-center justify-center mb-3 transition-colors">
-                      <Icon className="w-4 h-4" aria-hidden="true" />
-                    </div>
-                    <span className="text-[10px] font-bold text-slate-400 font-mono">{u.badge}</span>
-                    <h3 className="text-sm font-bold text-slate-900 group-hover:text-blue-600 transition-colors mt-0.5 mb-1.5">
-                      {u.title}
-                    </h3>
-                    <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">
-                      {u.desc}
-                    </p>
-                  </div>
-                  <div className="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-slate-600 group-hover:text-blue-600">
-                    <span>도구 열기</span>
-                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform motion-reduce:transform-none" aria-hidden="true" />
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-
         {/* 📚 2026 비즈니스 & 플레이스 상위노출 실전 가이드 */}
         <div className="mb-14 p-6 sm:p-8 rounded-3xl bg-white border border-slate-200 shadow-xs">
           <div className="flex items-center justify-between flex-wrap gap-4 mb-6">
@@ -396,15 +316,15 @@ export default function ToolsHubPage() {
             </Link>
 
             <Link
-              href="/blog/naver-place-save-count-boost"
+              href="/blog/naver-map-save-count-growth-strategy"
               className="p-4 rounded-2xl bg-slate-50 hover:bg-amber-50/50 border border-slate-200 hover:border-amber-300 transition-colors group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
             >
               <div className="text-[11px] font-extrabold text-amber-600 mb-1.5">저장수 극대화</div>
               <h4 className="text-sm font-bold text-slate-900 group-hover:text-amber-600 transition-colors leading-snug mb-1.5">
-                네이버 플레이스 저장하기 늘리는 합법적 방법
+                네이버 지도 저장하기(저장수) 늘리는 QR 안내판 제작법
               </h4>
               <p className="text-xs text-slate-500 line-clamp-2">
-                슬롯 대행사 없이 실제 방문 고객의 자발적 저장을 10배 늘리는 노하우
+                슬롯 대행사 없이 실제 방문 고객의 자발적 저장과 리뷰를 높이는 매장 동선 설계
               </p>
             </Link>
           </div>

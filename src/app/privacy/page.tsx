@@ -48,7 +48,7 @@ export default function PrivacyPage() {
               </ul>
               <p className="pt-2"><strong>나. 무료 웹 유틸리티 및 순위 조회 이용 시 (별도 회원가입 없음):</strong></p>
               <ul className="list-disc pl-5 space-y-1 text-slate-300">
-                <li>금칙어 검사기(/adcheck), 리뷰 QR 생성기(/utm), 서식 변환기(/convert), 상세페이지 분할기(/crop), 글자수 계산기(/byte), HWPX 뷰어(/hwpx)는 브라우저 로컬 연산으로 동작하며 입력한 원문이나 파일을 서버에 저장하지 않습니다.</li>
+                <li>금칙어 검사기(/adcheck), 리뷰 QR 생성기(/utm)는 브라우저 로컬 연산으로 동작하며 입력한 원문이나 링크를 서버에 저장하지 않습니다.</li>
                 <li>순위 조회기(/place)는 네이버 지도의 공개된 매장 데이터를 조회하며, AI 소개글·답글 생성기(/reply)는 초안 생성을 위해 입력한 매장 키워드 및 리뷰 문구만 일회성 API 요청으로 처리합니다.</li>
               </ul>
               <p className="pt-2"><strong>다. 서비스 이용 과정에서 자동 생성·수집되는 정보:</strong></p>

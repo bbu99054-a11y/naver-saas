@@ -64,7 +64,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   }
 
   const recommendedPlacePosts = blogPosts
-    .filter((p) => p.id !== post.id && p.categoryLabel === '스마트플레이스')
+    .filter((p) => p.id !== post.id)
     .slice(0, 5)
 
   const jsonLd = {

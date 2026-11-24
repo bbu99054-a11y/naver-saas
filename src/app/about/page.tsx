@@ -120,7 +120,7 @@ export default function AboutPage() {
                 3. 로컬 연산 기반 개인정보 보호
               </h3>
               <p className="text-xs sm:text-sm text-slate-600 leading-[1.65] text-pretty">
-                리뷰 QR 생성기(/utm), 광고법 금칙어 검사기(/adcheck), 상세페이지 분할기(/crop), 글자수 계산기(/byte), 블로그 서식 변환기(/convert), HWPX 뷰어(/hwpx)는 사용자 브라우저 메모리 안에서만 연산하며 입력 문안이나 이미지를 서버에 저장하지 않습니다.
+                리뷰 QR 생성기(/utm), 광고법 금칙어 검사기(/adcheck)는 사용자 브라우저 메모리 안에서만 연산하며 입력 문안이나 매장 링크를 서버에 저장하지 않습니다.
               </p>
             </div>
 
