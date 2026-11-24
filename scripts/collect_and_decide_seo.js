@@ -35,7 +35,7 @@ const SNAPSHOT_DIR = path.resolve(ROOT_DIR, "src/data/seo-snapshots");
 const NAVER_REPO_PATH = path.resolve(ROOT_DIR, "src/data/naver-latest.json");
 const PENDING_ACTION_PATH = path.resolve(ROOT_DIR, "src/data/pending-seo-action.json");
 
-// 301 리다이렉트 및 비SEO 법무·인증 페이지 제외 목록
+// 301 리다이렉트(스마트플레이스 단일화 폐기 경로 포함) 및 비SEO 법무·인증 페이지 제외 목록
 const IGNORED_PATHS = new Set([
   "/seo-check",
   "/tools/adcheck",
@@ -48,6 +48,39 @@ const IGNORED_PATHS = new Set([
   "/privacy",
   "/contact",
   "/dashboard",
+  // 삭제된 4개 비플레이스 툴 (+ .html)
+  "/convert",
+  "/convert.html",
+  "/crop",
+  "/crop.html",
+  "/byte",
+  "/byte.html",
+  "/hwpx",
+  "/hwpx.html",
+  // 통합 3개 블로그 글
+  "/blog/naver-place-save-count-boost",
+  "/blog/place-news-update-frequency",
+  "/blog/naver-place-rank-check-how-to-guide",
+  // 삭제된 19개 비플레이스 블로그 글
+  "/blog/why-lawyers-fail-at-naver-blog",
+  "/blog/tax-accountant-blog-agency-warning-signs",
+  "/blog/lawyer-blog-agency-risk-fine-penalty",
+  "/blog/factory-style-blog-post-ruining-expert-brand",
+  "/blog/hospital-medical-blog-c-rank-algorithm-secrets",
+  "/blog/labor-attorney-marketing-agency-cost-truth",
+  "/blog/tax-accountant-first-year-blog-mistakes",
+  "/blog/google-ai-search-sge-lawyer-marketing-revolution",
+  "/blog/administrative-scrivener-blog-traffic-vs-clients",
+  "/blog/agency-staff-turnover-effect-on-professional-sales",
+  "/blog/ai-marketing-saas-14-day-case-study-revenue-3x",
+  "/blog/long-tail-keyword-strategy-for-professionals",
+  "/blog/medical-ad-law-violation-penalty-guide",
+  "/blog/tax-accountant-inheritance-gift-tax-blog-strategy",
+  "/blog/labor-attorney-corporate-advisory-contract-inbound",
+  "/blog/google-ai-overviews-geo-answer-first-schema",
+  "/blog/lawyer-advertising-compliance-case-study-2026",
+  "/blog/tax-accountant-tax-audit-lead-magnet-system",
+  "/blog/naver-smartblock-google-geo-professional-survival-2026",
 ]);
 
 const COMPETITOR_RELEVANT_KEYWORDS = [
@@ -66,7 +99,7 @@ const COMPETITOR_RELEVANT_KEYWORDS = [
 
 // CASE_1 신규 pSEO 발굴에서 제외할 자사/타사 브랜드 및 폐기 툴 키워드
 const NEGATIVE_NEW_PSEO_REGEX =
-  /엔체커|마케팅마법사|순위닥터|sns서포터|플레이스\s*연구소|와이엠랩스|postsync|포스트싱크|seo\s*점수/i;
+  /엔체커|마케팅마법사|순위닥터|sns서포터|플레이스\s*연구소|와이엠랩스|postsync|포스트싱크|seo\s*점수|hwpx|한글\s*변환|바이트\s*계산기|글자수\s*바이트|상세페이지\s*분할|노션\s*블로그\s*변환/i;
 
 function isIgnoredPath(pagePath) {
   if (!pagePath) return false;
@@ -586,22 +619,62 @@ async function main() {
 
   const anomalies = detectDailyAnomalies(gscDailyRes.data.rows || []);
 
-  console.log("[2/5] GA4 페이지별 체류시간·이탈률·트래픽 지표 수집 중...");
-  const ga4PagesRes = await analyticsdata.properties.runReport({
-    property: `properties/${propertyId}`,
-    requestBody: {
-      dateRanges: [{ startDate: "14daysAgo", endDate: "yesterday" }],
-      dimensions: [{ name: "pagePath" }],
-      metrics: [
-        { name: "screenPageViews" },
-        { name: "sessions" },
-        { name: "averageSessionDuration" },
-        { name: "bounceRate" },
-      ],
-      orderBys: [{ metric: { metricName: "screenPageViews" }, desc: true }],
-      limit: "200",
+  console.log("[2/5] GA4 페이지별 체류시간·이탈률·핵심 전환 퍼널 수집 중...");
+  const FUNNEL_EVENTS = ["place_search", "place_result_cta_click", "submit_waitlist", "generate_lead"];
+  const funnelDimensionFilter = {
+    filter: {
+      fieldName: "eventName",
+      inListFilter: { values: FUNNEL_EVENTS },
     },
-  });
+  };
+
+  const [ga4PagesRes, ga4FunnelTotalRes, ga4FunnelPagesRes] = await Promise.all([
+    analyticsdata.properties.runReport({
+      property: `properties/${propertyId}`,
+      requestBody: {
+        dateRanges: [{ startDate: "14daysAgo", endDate: "yesterday" }],
+        dimensions: [{ name: "pagePath" }],
+        metrics: [
+          { name: "screenPageViews" },
+          { name: "sessions" },
+          { name: "averageSessionDuration" },
+          { name: "bounceRate" },
+        ],
+        orderBys: [{ metric: { metricName: "screenPageViews" }, desc: true }],
+        limit: "200",
+      },
+    }),
+    analyticsdata.properties
+      .runReport({
+        property: `properties/${propertyId}`,
+        requestBody: {
+          dateRanges: [{ startDate: "14daysAgo", endDate: "yesterday" }],
+          dimensions: [{ name: "eventName" }],
+          metrics: [{ name: "eventCount" }],
+          dimensionFilter: funnelDimensionFilter,
+        },
+      })
+      .catch((err) => {
+        console.warn("⚠️ GA4 전체 퍼널 집계 실패:", err.message);
+        return { data: { rows: [] } };
+      }),
+    analyticsdata.properties
+      .runReport({
+        property: `properties/${propertyId}`,
+        requestBody: {
+          dateRanges: [{ startDate: "14daysAgo", endDate: "yesterday" }],
+          dimensions: [{ name: "pagePath" }, { name: "eventName" }],
+          metrics: [{ name: "eventCount" }],
+          dimensionFilter: funnelDimensionFilter,
+          orderBys: [{ metric: { metricName: "eventCount" }, desc: true }],
+          limit: "200",
+        },
+      })
+      .catch((err) => {
+        console.warn("⚠️ GA4 페이지별 퍼널 집계 실패:", err.message);
+        return { data: { rows: [] } };
+      }),
+  ]);
 
   const ga4PageMap = new Map();
   for (const row of ga4PagesRes.data.rows || []) {
@@ -613,6 +686,63 @@ async function main() {
       bounceRate: Math.round(parseFloat(row.metricValues?.[3]?.value || "0") * 1000) / 10,
     });
   }
+
+  const funnelTotals = {
+    place_search: 0,
+    place_result_cta_click: 0,
+    submit_waitlist: 0,
+    generate_lead: 0,
+  };
+  for (const row of ga4FunnelTotalRes.data.rows || []) {
+    const ev = row.dimensionValues?.[0]?.value;
+    if (ev && Object.prototype.hasOwnProperty.call(funnelTotals, ev)) {
+      funnelTotals[ev] = parseInt(row.metricValues?.[0]?.value || "0", 10);
+    }
+  }
+
+  const ga4FunnelByPageMap = new Map();
+  for (const row of ga4FunnelPagesRes.data.rows || []) {
+    const rawPath = row.dimensionValues?.[0]?.value || "/";
+    const p = rawPath.replace(/\.html$/i, "").replace(/\/+$/, "") || "/";
+    const ev = row.dimensionValues?.[1]?.value;
+    const cnt = parseInt(row.metricValues?.[0]?.value || "0", 10);
+    if (!ev || !Object.prototype.hasOwnProperty.call(funnelTotals, ev)) continue;
+    const existing = ga4FunnelByPageMap.get(p) || {
+      place_search: 0,
+      place_result_cta_click: 0,
+      submit_waitlist: 0,
+      generate_lead: 0,
+    };
+    existing[ev] += cnt;
+    ga4FunnelByPageMap.set(p, existing);
+  }
+
+  const topConvertingPages = Array.from(ga4FunnelByPageMap.entries())
+    .map(([pathKey, stats]) => ({
+      path: pathKey,
+      ...stats,
+      score:
+        stats.submit_waitlist * 10 +
+        stats.generate_lead * 10 +
+        stats.place_result_cta_click * 2 +
+        stats.place_search,
+    }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 5);
+
+  const ga4FunnelSummary = {
+    period: "last14d",
+    ...funnelTotals,
+    ctaClickRatePct:
+      funnelTotals.place_search > 0
+        ? Math.round((funnelTotals.place_result_cta_click / funnelTotals.place_search) * 1000) / 10
+        : 0,
+    leadConversionRatePct:
+      funnelTotals.place_search > 0
+        ? Math.round((funnelTotals.submit_waitlist / funnelTotals.place_search) * 1000) / 10
+        : 0,
+    topConvertingPages,
+  };
 
   console.log("[3/5] 네이버 서치어드바이저 스냅샷 확인 중...");
   let naverSnapshot = null;
@@ -963,7 +1093,7 @@ async function main() {
     }
   }
 
-  // 보류(스누즈) 항목 필터링 후 플레이스 핵심 우선순위 가중치 적용 (플레이스 x2.0, 비플레이스 x0.4)
+  // 보류(스누즈) 항목 필터링 후 플레이스 핵심 우선순위 · GA4 전환 가중치 적용 (플레이스 x2.0, 비플레이스 x0.4)
   const unsnoozedCandidates = candidateActions.filter(
     (act) => !isSnoozedAction(act, activeSnoozes, todayStr)
   );
@@ -971,9 +1101,23 @@ async function main() {
   for (const act of unsnoozedCandidates) {
     const trackerEntry = entryByPath.get(act.targetPath);
     const placePriority = isPlaceRelated(act.targetPath, act.triggerQuery, trackerEntry);
+    const normalizedActPath = act.targetPath ? act.targetPath.replace(/\.html$/i, "").replace(/\/+$/, "") || "/" : "";
+    const funnelStats = normalizedActPath ? ga4FunnelByPageMap.get(normalizedActPath) : null;
+
+    let funnelMultiplier = 1.0;
+    if (funnelStats) {
+      act.metrics = { ...(act.metrics || {}), ga4Funnel: funnelStats };
+      if (funnelStats.submit_waitlist > 0 || funnelStats.generate_lead > 0) {
+        funnelMultiplier = 1.25;
+      } else if (funnelStats.place_search >= 5 || funnelStats.place_result_cta_click >= 3) {
+        funnelMultiplier = 1.1;
+      }
+    }
+
     act.isPlacePriority = placePriority;
+    act.funnelMultiplier = funnelMultiplier;
     act.basePriorityScore = act.priorityScore;
-    act.priorityScore = Math.round(act.priorityScore * (placePriority ? 2.0 : 0.4) * 10) / 10;
+    act.priorityScore = Math.round(act.priorityScore * (placePriority ? 2.0 : 0.4) * funnelMultiplier * 10) / 10;
   }
 
   unsnoozedCandidates.sort((a, b) => b.priorityScore - a.priorityScore);
@@ -1008,6 +1152,7 @@ async function main() {
       topPagesLast14d: Array.from(ga4PageMap.entries())
         .slice(0, 10)
         .map(([pathKey, stats]) => ({ path: pathKey, ...stats })),
+      funnelLast14d: ga4FunnelSummary,
     },
     naverSearchAdvisor: naverSnapshot,
     naverSnapshotStale: naverFreshness.stale,
@@ -1031,6 +1176,7 @@ async function main() {
     selectedAction: primaryAction,
     alternativeCandidates: finalCandidates.slice(1, 6),
     competitors: competitorReport,
+    ga4Funnel: ga4FunnelSummary,
     naverSummary,
     naverDiagnosisWarnings,
     naverSnapshotStale: naverFreshness.stale,
@@ -1043,6 +1189,9 @@ async function main() {
   console.log("\n========================================================");
   console.log(`📊 [${todayStr}] PostSync A-to-Z SEO 판단 엔진 분석 완료`);
   console.log("========================================================");
+  console.log(
+    `▶ 최근 14일 GA4 전환 퍼널: 조회 ${ga4FunnelSummary.place_search} → CTA ${ga4FunnelSummary.place_result_cta_click} (${ga4FunnelSummary.ctaClickRatePct}%) → 9,900원 신청 ${ga4FunnelSummary.submit_waitlist} (${ga4FunnelSummary.leadConversionRatePct}%)`
+  );
   console.log(
     `▶ 오늘의 1순위 처방: [${primaryAction.caseCode}] ${primaryAction.actionType} (점수: ${primaryAction.priorityScore}${primaryAction.isPlacePriority ? " / 플레이스 핵심" : ""})`
   );
@@ -1091,12 +1240,14 @@ async function main() {
       ? `\n\n🕰️ <b>참고:</b> 네이버 스냅샷이 ${naverFreshness.ageDays ?? "-"}일 경과해 금일 CASE_8 분석에서 제외되었습니다.`
       : "";
 
+    const funnelTelegramLine = `\n\n💰 <b>최근 14일 GA4 전환 퍼널:</b>\n• 조회 <b>${ga4FunnelSummary.place_search}</b> → CTA <b>${ga4FunnelSummary.place_result_cta_click}</b> (${ga4FunnelSummary.ctaClickRatePct}%) → 9,900원 신청 <b>${ga4FunnelSummary.submit_waitlist}</b> (${ga4FunnelSummary.leadConversionRatePct}%)`;
+
     const noopMsg = `🟢 <b>[PostSync SEO 판단 엔진] ${todayStr} 관망(No-Op) 판정</b>
 
 오늘 오전 서치콘솔·GA4·네이버·경쟁사 사이트맵 정밀 점검 결과, 인위적인 원고 수정이나 추가 발행 없이 현 상태를 유지하는 것이 유리하다고 판단되었습니다.
 
 📌 <b>판정 사유:</b>
-${escapeHtml(primaryAction.reason)}
+${escapeHtml(primaryAction.reason)}${funnelTelegramLine}
 
 🔭 <b>경쟁사 사이트맵 감시 현황:</b>
 ${compLines}${naverWarnBlock}${staleBlock}`;

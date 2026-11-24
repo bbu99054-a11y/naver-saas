@@ -188,6 +188,11 @@ async function main() {
     )
     .join("\n");
 
+  const funnel = pending.ga4Funnel || null;
+  const funnelBlock = funnel
+    ? `\n\n💰 <b>최근 14일 GA4 전환 퍼널:</b>\n• 조회 <b>${funnel.place_search ?? 0}</b> → CTA <b>${funnel.place_result_cta_click ?? 0}</b> (${funnel.ctaClickRatePct ?? 0}%) → 9,900원 신청 <b>${funnel.submit_waitlist ?? 0}</b> (${funnel.leadConversionRatePct ?? 0}%)`
+    : "";
+
   if (sendOnly) {
     const noticeText = `🤖 <b>[PostSync SEO 판단 엔진] ${escapeHtml(pending.date)} 수정 권고 알림</b>
 
@@ -196,7 +201,7 @@ async function main() {
 🔑 <b>트리거 키워드:</b> <b>${escapeHtml(action.triggerQuery || action.targetTitle || "-")}</b>
 
 📊 <b>감지 사유:</b>
-${escapeHtml(action.reason)}${summaryBlock}
+${escapeHtml(action.reason)}${summaryBlock}${funnelBlock}
 ${altLines ? `\n📋 <b>차순위 후보 TOP 3</b>\n${altLines}` : ""}
 ${compLines ? `\n🔭 <b>경쟁사 사이트맵 현황</b>\n${compLines}` : ""}
 
@@ -215,7 +220,7 @@ ${compLines ? `\n🔭 <b>경쟁사 사이트맵 현황</b>\n${compLines}` : ""}
 🔑 <b>트리거 키워드:</b> <b>${escapeHtml(action.triggerQuery || action.targetTitle || "-")}</b>
 
 📊 <b>감지 사유:</b>
-${escapeHtml(action.reason)}${summaryBlock}
+${escapeHtml(action.reason)}${summaryBlock}${funnelBlock}
 
 아래 <b>[✅ 수정 진행 승인]</b> 버튼을 누르거나 채팅창에 <code>승인</code>이라고 답장하시면 로컬 수정 작업을 진행하도록 상태를 승인 처리합니다.`;
 

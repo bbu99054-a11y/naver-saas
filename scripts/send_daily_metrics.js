@@ -104,6 +104,40 @@ async function run() {
     duration: Math.round(parseFloat(row.metricValues?.[1]?.value || "0")),
   }));
 
+  console.log("Fetching GA4 key funnel events...");
+  const funnelCounts = {
+    place_search: 0,
+    place_result_cta_click: 0,
+    submit_waitlist: 0,
+    generate_lead: 0,
+  };
+  try {
+    const funnelRes = await analyticsdata.properties.runReport({
+      property: `properties/${propertyId}`,
+      requestBody: {
+        dateRanges: [{ startDate: "yesterday", endDate: "yesterday" }],
+        dimensions: [{ name: "eventName" }],
+        metrics: [{ name: "eventCount" }],
+        dimensionFilter: {
+          filter: {
+            fieldName: "eventName",
+            inListFilter: {
+              values: ["place_search", "place_result_cta_click", "submit_waitlist", "generate_lead"],
+            },
+          },
+        },
+      },
+    });
+    for (const row of funnelRes.data.rows || []) {
+      const evName = row.dimensionValues?.[0]?.value;
+      if (evName && Object.prototype.hasOwnProperty.call(funnelCounts, evName)) {
+        funnelCounts[evName] = parseInt(row.metricValues?.[0]?.value || "0", 10);
+      }
+    }
+  } catch (err) {
+    console.warn("GA4 funnel events error:", err.message);
+  }
+
   console.log("Fetching Search Console top queries...");
   let searchSummary = "• 최근 집계 대기 중";
   try {
@@ -169,6 +203,12 @@ ${trafficLines || "• 데이터 없음"}
 
 🎯 <b>구글 서치콘솔 주요 노출 검색어</b>
 ${searchSummary}
+
+💰 <b>전일 핵심 전환 퍼널</b>
+• 플레이스 조회 (<code>place_search</code>): <b>${funnelCounts.place_search}건</b>
+• 결과 CTA 클릭 (<code>place_result_cta_click</code>): <b>${funnelCounts.place_result_cta_click}건</b>
+• 9,900원 사전 신청 (<code>submit_waitlist</code>): <b>${funnelCounts.submit_waitlist}건</b>
+• 리드 전환 (<code>generate_lead</code>): <b>${funnelCounts.generate_lead}건</b>
 
 🔗 <a href="https://www.postsyncapp.com">PostSync 바로가기</a>`;
 
