@@ -89,7 +89,7 @@ export async function GET() {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>PostSync 플레이스 연구소 · 스마트플레이스 상위노출 &amp; 무료 웹툴 피드</title>
+    <title>PostSync · 스마트플레이스 상위노출 &amp; 무료 웹툴 피드</title>
     <link>${baseUrl}</link>
     <description>네이버 스마트플레이스 실시간 순위 조회, 업종별 상위노출 진단 기준, 영수증 리뷰 QR 및 광고법 금칙어 실무 칼럼 최신 피드입니다.</description>
     <language>ko</language>

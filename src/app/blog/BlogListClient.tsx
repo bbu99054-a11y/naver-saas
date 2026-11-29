@@ -284,7 +284,7 @@ export default function BlogListClient({ posts, industries }: BlogListClientProp
       {/* 6. 글로벌 푸터 */}
       <footer className="bg-white py-12 px-4 sm:px-6 lg:px-8 border-t border-slate-200/80 text-xs text-slate-500">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 pb-6 border-b border-slate-100">
-          <div className="font-black text-slate-900 text-sm">PostSync 플레이스 연구소</div>
+          <div className="font-black text-slate-900 text-sm">PostSync</div>
           <div className="flex flex-wrap items-center justify-center gap-5 font-semibold text-slate-600">
             <Link href="/" className="hover:text-slate-900 transition-colors">포털 홈</Link>
             <Link href="/place" className="text-slate-900 font-bold hover:text-emerald-700 transition-colors">플레이스 순위 조회</Link>

@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!post) return { title: 'Post Not Found' }
 
   return {
-    title: `${post.title} | PostSync 플레이스 연구소`,
+    title: `${post.title} | PostSync`,
     description: post.excerpt,
     alternates: {
       canonical: `https://www.postsyncapp.com/blog/${post.slug}`,
@@ -87,7 +87,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
     },
     publisher: {
       '@type': 'Organization',
-      name: 'PostSync 플레이스 연구소 (와이엠랩스)',
+      name: 'PostSync (와이엠랩스)',
       url: 'https://www.postsyncapp.com',
       logo: {
         '@type': 'ImageObject',
@@ -387,7 +387,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       {/* 푸터 */}
       <footer className="bg-white border-t border-slate-200/80 py-12 px-6 text-xs text-slate-500">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 pb-6 border-b border-slate-100">
-          <div className="font-black text-slate-900 text-sm">PostSync 플레이스 연구소</div>
+          <div className="font-black text-slate-900 text-sm">PostSync</div>
           <div className="flex flex-wrap items-center justify-center gap-5 font-semibold text-slate-600">
             <Link href="/" className="hover:text-slate-900 transition-colors">포털 홈</Link>
             <Link href="/blog" className="hover:text-slate-900 transition-colors">플레이스 칼럼</Link>

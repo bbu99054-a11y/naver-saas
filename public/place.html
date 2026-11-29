@@ -20,7 +20,7 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://www.postsyncapp.com/place">
   <meta property="og:image" content="https://www.postsyncapp.com/place_verified_organic.png">
-  <meta property="og:site_name" content="PostSync 플레이스 연구소">
+  <meta property="og:site_name" content="PostSync">
   <meta property="og:locale" content="ko_KR">
 
   <!-- Twitter Card -->
@@ -83,7 +83,7 @@
       {
         "@type": "Organization",
         "@id": "https://www.postsyncapp.com/#organization",
-        "name": "PostSync 플레이스 연구소 (와이엠랩스)",
+        "name": "PostSync (와이엠랩스)",
         "alternateName": "PostSync",
         "url": "https://www.postsyncapp.com",
         "email": "support@postsyncapp.com"
@@ -223,8 +223,11 @@
       <div class="loading-sub">네이버 지도 실시간 데이터 수집 및 매장 지표 분석을 진행하고 있습니다.</div>
     </div>
 
+    <!-- 🎯 결과 화면 상단 행동 바 (1~5위 요약 + 1클릭 매장 선택 유도) -->
+    <section class="result-quick-bar" id="resultQuickActionBar" style="display:none;" aria-live="polite"></section>
+
     <!-- 1️⃣ Ranking Table Card (1위~20위 전체 자연 순위표 - 최우선 배치) -->
-    <div class="ranking-card" id="rankingCard" style="margin-top:24px;">
+    <div class="ranking-card" id="rankingCard" style="margin-top:0;">
       <div class="ranking-header">
         <div class="ranking-title">
           <i class="fa-solid fa-list-ol" style="color:var(--primary);"></i>
@@ -873,7 +876,7 @@
       <div class="pdf-top">
         <div class="pdf-brand">
           <i class="fa-solid fa-arrows-rotate" style="color:#60a5fa;"></i>
-          <span>PostSync 플레이스 연구소 (포스트싱크)</span>
+          <span>PostSync (포스트싱크)</span>
         </div>
         <div class="pdf-links">
           <a href="https://pf.kakao.com/_xonxiaX/chat" target="_blank" rel="noopener noreferrer">
@@ -929,6 +932,47 @@
         handleSearch();
       };
 
+      window.selectPlaceForDiagnosis = function(kw, target) {
+        window.trackPostSyncEvent?.('place_result_cta_click', {
+          cta_type: 'select_store_from_table',
+          keyword: kw || '',
+          has_target: Boolean(target)
+        });
+        window.quickFill(kw, target);
+      };
+
+      window.focusTargetStoreInput = function() {
+        const ws = document.getElementById('searchWorkspace');
+        if (ws) {
+          ws.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        setTimeout(() => {
+          if (inputTarget) {
+            inputTarget.focus();
+            inputTarget.select?.();
+          }
+        }, 250);
+        showToast('비교할 내 매장 상호명을 입력한 뒤 실시간 순위 조회를 눌러주세요.');
+      };
+
+      window.scrollToEmailReportLead = function() {
+        const card = document.getElementById('emailReportLeadCard') || document.getElementById('applySection');
+        const kw = (window.currentPlaceData && window.currentPlaceData.query) || (inputKeyword && inputKeyword.value.trim()) || '';
+        const hasTarget = Boolean((window.currentPlaceData && (window.currentPlaceData.target || window.currentPlaceData.myPlace)) || (inputTarget && inputTarget.value.trim()));
+        window.trackPostSyncEvent?.('place_result_cta_click', {
+          cta_type: 'jump_to_email_report',
+          keyword: kw,
+          has_target: hasTarget
+        });
+        if (card) {
+          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          setTimeout(() => {
+            const emailEl = document.getElementById('reportEmailInput');
+            if (emailEl) emailEl.focus();
+          }, 300);
+        }
+      };
+
       // Main Search Handler
       let isSearching = false;
       window.handleSearch = async function(e) {
@@ -949,6 +993,8 @@
         btnSearch.disabled = true;
         btnSearch.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> <span>조회 중...</span>';
         loadingContainer.style.display = 'block';
+        const quickBarEl = document.getElementById('resultQuickActionBar');
+        if (quickBarEl) quickBarEl.style.display = 'none';
         const topDualGrid = document.getElementById('topDiagDualGrid');
         if (topDualGrid) topDualGrid.style.display = 'none';
         diagnosisCard.style.display = 'none';
@@ -1091,8 +1137,15 @@
           ? data.rankingList[Math.min(4, data.rankingList.length - 1)]
           : null;
         const rank5Name = rank5Item ? rank5Item.name : '5위 매장';
-        const rank5Visitor = (rank5Item && isValidMetricStr(rank5Item.visitorReviews)) ? parseMetricNum(rank5Item.visitorReviews) : 0;
-        const rank5Blog = (rank5Item && isValidMetricStr(rank5Item.blogReviews)) ? parseMetricNum(rank5Item.blogReviews) : 0;
+        const rank5HasVisitor = Boolean(rank5Item && isValidMetricStr(rank5Item.visitorReviews));
+        const rank5HasBlog = Boolean(rank5Item && isValidMetricStr(rank5Item.blogReviews));
+        const rank5HasSaves = Boolean(rank5Item && isValidMetricStr(rank5Item.saveCount));
+        const rank5Visitor = rank5HasVisitor ? parseMetricNum(rank5Item.visitorReviews) : 0;
+        const rank5Blog = rank5HasBlog ? parseMetricNum(rank5Item.blogReviews) : 0;
+        const rank5Saves = rank5HasSaves ? parseMetricNum(rank5Item.saveCount) : 0;
+        const top5Slice = (data.rankingList || []).slice(0, 5);
+        const top5BookingCount = top5Slice.filter(it => Boolean(it.hasBooking)).length;
+        const top5CouponCount = top5Slice.filter(it => Boolean(it.hasCoupon)).length;
 
         const myHasVisitor = Boolean(data.myPlace && isValidMetricStr(data.myPlace.visitorReviews));
         const myHasBlog = Boolean(data.myPlace && isValidMetricStr(data.myPlace.blogReviews));
@@ -1296,7 +1349,7 @@
             </div>
             <div class="diag-item" style="grid-column: 1 / -1; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:10px; padding:10px 14px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
               <span style="font-size:12.5px; color:#334155; font-weight:600;">💡 위 순위표에서 <b>[내 매장으로 진단]</b>을 누르거나 상호명을 입력하면 1위 매장과의 정밀 비교 분석을 확인하실 수 있습니다.</span>
-              <a href="#gapActionPrescriptionBox" style="font-size:12px; font-weight:700; color:#ffffff; background:#0f172a; padding:6px 14px; border-radius:8px; text-decoration:none;">무료 실무 도구 · 사전 알림 ↓</a>
+              <a href="#emailReportLeadCard" onclick="event.preventDefault(); window.scrollToEmailReportLead();" style="font-size:12px; font-weight:700; color:#ffffff; background:#2563eb; padding:7px 14px; border-radius:8px; text-decoration:none;">무료 비교 리포트 · 주간 요약 받기 ↓</a>
             </div>
           `;
         }
@@ -1314,7 +1367,86 @@
           }
         }
 
-        // 3. Render Stage 1 (Red Deficit Metrics + Free Tools) + Stage 2 (Case A / Case B Prescription & B2B Lead Form) + Stage 3 (Kakao 9,900 Bot)
+        // 2-1. Render Top Quick Action Bar (#resultQuickActionBar) above #rankingCard
+        const quickActionBar = document.getElementById('resultQuickActionBar');
+        if (quickActionBar) {
+          if (data.rankingList && data.rankingList.length > 0) {
+            const hasTargetBar = Boolean(data.target);
+            const hasMyPlaceBar = Boolean(data.myPlace);
+            const volBadgeText = (data.searchVolume && data.searchVolume.totalQcCnt > 0)
+              ? `월간 검색량 <b>${data.searchVolume.totalQcCnt.toLocaleString()}회</b>`
+              : '';
+            const top1ChipText = `1위(${escapeHtml(top1Name)}): 방문자 <b>${top1HasVisitor ? `${top1Visitor.toLocaleString()}개` : '미측정'}</b> · 블로그 <b>${top1HasBlog ? `${top1Blog.toLocaleString()}개` : '미측정'}</b>`;
+            const top5ChipText = `Top 5 진입(5위): 방문자 <b>${rank5HasVisitor ? `${rank5Visitor.toLocaleString()}개` : '미측정'}</b> · 예약 연동 <b>${top5BookingCount}/${top5Slice.length}곳</b>`;
+
+            if (hasTargetBar && hasMyPlaceBar) {
+              const visitorDiffHint = (!visitorUnmeasured && top1VisitorGap > 0)
+                ? `1위 대비 방문자 리뷰 -${top1VisitorGap.toLocaleString()}개`
+                : '1위 수준 또는 측정 대기';
+              quickActionBar.innerHTML = `
+                <div class="rqb-eyebrow"><i class="fa-solid fa-bullseye"></i> [${escapeHtml(data.query)}] 내 매장 진단 완료</div>
+                <h2 class="rqb-heading">${escapeHtml(data.myPlace.name)} · 현재 <b>${data.myPlace.rank}위</b> (${diagScore}점 · ${escapeHtml(diagGradeInfo.grade)})</h2>
+                <p class="rqb-sub">${escapeHtml(visitorDiffHint)} · 아래 5대 정량 비교에서 부족한 항목을 확인하고 1~5위 요약 리포트를 이메일로 저장해 두세요.</p>
+                <div class="rqb-metrics">
+                  <div class="rqb-chip">${top1ChipText}</div>
+                  <div class="rqb-chip">${top5ChipText}</div>
+                  ${volBadgeText ? `<div class="rqb-chip">${volBadgeText}</div>` : ''}
+                </div>
+                <div class="rqb-actions">
+                  <button type="button" class="rqb-btn-primary" onclick="window.scrollToEmailReportLead()">
+                    <i class="fa-solid fa-envelope"></i> 무료 1~5위 비교 리포트 메일 받기
+                  </button>
+                  <a href="#jevGapDashboardBox" class="rqb-btn-secondary">
+                    <i class="fa-solid fa-scale-balanced"></i> 1위 대비 5대 항목 비교 보기 ↓
+                  </a>
+                </div>
+              `;
+            } else if (hasTargetBar) {
+              quickActionBar.innerHTML = `
+                <div class="rqb-eyebrow"><i class="fa-solid fa-circle-info"></i> [${escapeHtml(data.query)}] 20위권 밖 조회 결과</div>
+                <h2 class="rqb-heading">${escapeHtml(data.target)} · 현재 상위 20위 내 미노출</h2>
+                <p class="rqb-sub">현재 상위 5위 진입 기준과 1위 매장 지표를 기준으로 보강이 필요한 항목과 체크리스트를 무료 이메일 리포트로 받아보세요.</p>
+                <div class="rqb-metrics">
+                  <div class="rqb-chip">${top1ChipText}</div>
+                  <div class="rqb-chip">${top5ChipText}</div>
+                  ${volBadgeText ? `<div class="rqb-chip">${volBadgeText}</div>` : ''}
+                </div>
+                <div class="rqb-actions">
+                  <button type="button" class="rqb-btn-primary" onclick="window.scrollToEmailReportLead()">
+                    <i class="fa-solid fa-envelope"></i> 무료 1~5위 비교 리포트 메일 받기
+                  </button>
+                  <a href="#jevGapDashboardBox" class="rqb-btn-secondary">
+                    <i class="fa-solid fa-chart-simple"></i> Top 1~5 기준 · 무료 도구 보기 ↓
+                  </a>
+                </div>
+              `;
+            } else {
+              quickActionBar.innerHTML = `
+                <div class="rqb-eyebrow"><i class="fa-solid fa-bolt"></i> 1단계 완료 · 비교할 매장을 선택하세요</div>
+                <h2 class="rqb-heading">[${escapeHtml(data.query)}] 상위 1~5위 기준 데이터 확인 완료</h2>
+                <p class="rqb-sub">아래 표에서 내 매장 또는 벤치마크할 매장의 <b>[내 매장으로 진단]</b> 버튼을 1번 누르면 리뷰·예약·소개글 차이를 즉시 정량 계산합니다.</p>
+                <div class="rqb-metrics">
+                  <div class="rqb-chip">${top1ChipText}</div>
+                  <div class="rqb-chip">${top5ChipText}</div>
+                  ${volBadgeText ? `<div class="rqb-chip">${volBadgeText}</div>` : ''}
+                </div>
+                <div class="rqb-actions">
+                  <button type="button" class="rqb-btn-primary" onclick="window.scrollToEmailReportLead()">
+                    <i class="fa-solid fa-envelope"></i> 무료 1~5위 비교 리포트 메일 받기
+                  </button>
+                  <button type="button" class="rqb-btn-secondary" onclick="window.focusTargetStoreInput()">
+                    <i class="fa-solid fa-store"></i> 내 상호명 직접 입력해 진단하기
+                  </button>
+                </div>
+              `;
+            }
+            quickActionBar.style.display = 'block';
+          } else {
+            quickActionBar.style.display = 'none';
+          }
+        }
+
+        // 3. Render Stage 1 (Deficit Metrics + Free Tools) + Stage 2 (1-Field Email Report + Waitlist)
         const gapBox = document.getElementById('jevGapDashboardBox');
         const gapGrid = document.getElementById('gapGrid');
         const gapTitle = document.getElementById('gapTop1Title');
@@ -1328,22 +1460,32 @@
               ? (isTargetFound
                   ? `1위 [${top1Name}] 대비 우리 매장 지표 비교`
                   : `1위 [${top1Name}] 대비 [${data.target}] (20위 밖) 지표 비교`)
-              : `[${data.query}] 1위 매장 [${top1Name}] 지표 현황`;
+              : `[${data.query}] 1위 [${top1Name}] vs Top 5 진입 기준 비교`;
           }
 
           const myVisitorLabel = visitorUnmeasured
             ? '미측정'
-            : (isTargetFound ? (myHasVisitor ? `${myVisitorCnt.toLocaleString()}개` : '미측정') : (hasTarget ? '20위 밖' : '상호 미선택'));
+            : (isTargetFound ? (myHasVisitor ? `${myVisitorCnt.toLocaleString()}개` : '미측정') : (hasTarget ? '20위 밖' : (rank5HasVisitor ? `${rank5Visitor.toLocaleString()}개` : '미집계')));
           const myBlogLabel = blogUnmeasured
             ? '미측정'
-            : (isTargetFound ? (myHasBlog ? `${myBlogCnt.toLocaleString()}개` : '미측정') : (hasTarget ? '20위 밖' : '상호 미선택'));
+            : (isTargetFound ? (myHasBlog ? `${myBlogCnt.toLocaleString()}개` : '미측정') : (hasTarget ? '20위 밖' : (rank5HasBlog ? `${rank5Blog.toLocaleString()}개` : '미집계')));
           const mySavesLabel = savesUnmeasured
             ? '미측정'
-            : (isTargetFound ? (myHasSaves ? `${mySavesCnt.toLocaleString()}개` : '미측정') : (hasTarget ? '20위 밖' : '상호 미선택'));
+            : (isTargetFound ? (myHasSaves ? `${mySavesCnt.toLocaleString()}개` : '미측정') : (hasTarget ? '20위 밖' : (rank5HasSaves ? `${rank5Saves.toLocaleString()}개` : '미집계')));
           const myBookingBool = isTargetFound ? Boolean(data.myPlace.hasBooking) : false;
           const top1BookingBool = top1Item ? Boolean(top1Item.hasBooking) : false;
 
-          const visitorGapCard = (!isTargetFound || visitorUnmeasured || !myHasVisitor || !top1HasVisitor)
+          const pickStoreCtaBtn = `<button type="button" onclick="window.focusTargetStoreInput()" class="gap-item-diff diff-unmeasured" style="border:none; cursor:pointer; background:#eff6ff; color:#1d4ed8;">매장 선택 후 비교 →</button>`;
+
+          const visitorGapCard = !hasTarget
+            ? `
+              <div class="gap-item unmeasured" style="background:#f8fafc; border:1px solid #cbd5e1;">
+                <div class="gap-item-lbl" style="color:#334155; font-weight:700;">방문자 리뷰 기준</div>
+                <div class="gap-item-vals">1위(${escapeHtml(top1Name)}): <b>${top1HasVisitor ? `${top1Visitor.toLocaleString()}개` : '미측정'}</b><br>Top 5 기준(5위): <b>${rank5HasVisitor ? `${rank5Visitor.toLocaleString()}개` : '미집계'}</b></div>
+                ${pickStoreCtaBtn}
+              </div>
+            `
+            : (!isTargetFound || visitorUnmeasured || !myHasVisitor || !top1HasVisitor)
             ? `
               <div class="gap-item unmeasured" style="background:#f8fafc; border:1px solid #cbd5e1;">
                 <div class="gap-item-lbl" style="color:#334155; font-weight:700;">방문자 리뷰 현황</div>
@@ -1361,7 +1503,15 @@
               </div>
             `;
 
-          const blogGapCard = (!isTargetFound || blogUnmeasured || !myHasBlog || !top1HasBlog)
+          const blogGapCard = !hasTarget
+            ? `
+              <div class="gap-item unmeasured" style="background:#f8fafc; border:1px solid #cbd5e1;">
+                <div class="gap-item-lbl" style="color:#334155; font-weight:700;">블로그 리뷰 기준</div>
+                <div class="gap-item-vals">1위(${escapeHtml(top1Name)}): <b>${top1HasBlog ? `${top1Blog.toLocaleString()}개` : '미측정'}</b><br>Top 5 기준(5위): <b>${rank5HasBlog ? `${rank5Blog.toLocaleString()}개` : '미집계'}</b></div>
+                ${pickStoreCtaBtn}
+              </div>
+            `
+            : (!isTargetFound || blogUnmeasured || !myHasBlog || !top1HasBlog)
             ? `
               <div class="gap-item unmeasured" style="background:#f8fafc; border:1px solid #cbd5e1;">
                 <div class="gap-item-lbl" style="color:#334155; font-weight:700;">블로그 리뷰 현황</div>
@@ -1379,7 +1529,15 @@
               </div>
             `;
 
-          const savesGapCard = (!isTargetFound || savesUnmeasured || !myHasSaves || !top1HasSaves)
+          const savesGapCard = !hasTarget
+            ? `
+              <div class="gap-item unmeasured" style="background:#f8fafc; border:1px solid #cbd5e1;">
+                <div class="gap-item-lbl" style="color:#334155; font-weight:700;">저장하기(Save) 기준</div>
+                <div class="gap-item-vals">1위(${escapeHtml(top1Name)}): <b>${top1HasSaves ? `${top1Saves.toLocaleString()}개` : '미측정'}</b><br>Top 5 기준(5위): <b>${rank5HasSaves ? `${rank5Saves.toLocaleString()}개` : '미집계'}</b></div>
+                ${pickStoreCtaBtn}
+              </div>
+            `
+            : (!isTargetFound || savesUnmeasured || !myHasSaves || !top1HasSaves)
             ? `
               <div class="gap-item unmeasured" style="background:#f8fafc; border:1px solid #cbd5e1;">
                 <div class="gap-item-lbl" style="color:#334155; font-weight:700;">저장하기(Save) 현황</div>
@@ -1397,7 +1555,15 @@
               </div>
             `;
 
-          const introGapCard = (!isTargetFound || introUnmeasured || myIntroLen === null)
+          const introGapCard = !hasTarget
+            ? `
+              <div class="gap-item unmeasured" style="background:#f8fafc; border:1px solid #cbd5e1;">
+                <div class="gap-item-lbl" style="color:#334155; font-weight:700;">상세설명 글자수 기준</div>
+                <div class="gap-item-vals">SEO 권장 기준: <b>2,000자</b><br>내 매장: <b>매장 선택 시 점검</b></div>
+                ${pickStoreCtaBtn}
+              </div>
+            `
+            : (!isTargetFound || introUnmeasured || myIntroLen === null)
             ? `
               <div class="gap-item unmeasured" style="background:#f8fafc; border:1px solid #cbd5e1;">
                 <div class="gap-item-lbl" style="color:#334155; font-weight:700;">상세설명 글자수 현황</div>
@@ -1415,12 +1581,20 @@
               </div>
             `;
 
-          const bookingGapCard = !isTargetFound
+          const bookingGapCard = !hasTarget
             ? `
               <div class="gap-item unmeasured" style="background:#f8fafc; border:1px solid #cbd5e1;">
                 <div class="gap-item-lbl" style="color:#334155; font-weight:700;">네이버 예약 · 쿠폰</div>
-                <div class="gap-item-vals">1위 매장: <b>${top1BookingBool ? '예약 연동' : '미연동'}</b><br>내 매장: <b>${hasTarget ? '20위 밖 (미집계)' : '상호 미선택'}</b></div>
-                <span class="gap-item-diff diff-unmeasured">${hasTarget ? '20위 밖 (직접 점검)' : '매장 선택 필요'}</span>
+                <div class="gap-item-vals">Top 5 예약 연동: <b>${top5BookingCount}/${top5Slice.length}곳</b><br>Top 5 쿠폰 발행: <b>${top5CouponCount}/${top5Slice.length}곳</b></div>
+                ${pickStoreCtaBtn}
+              </div>
+            `
+            : !isTargetFound
+            ? `
+              <div class="gap-item unmeasured" style="background:#f8fafc; border:1px solid #cbd5e1;">
+                <div class="gap-item-lbl" style="color:#334155; font-weight:700;">네이버 예약 · 쿠폰</div>
+                <div class="gap-item-vals">1위 매장: <b>${top1BookingBool ? '예약 연동' : '미연동'}</b><br>내 매장: <b>20위 밖 (미집계)</b></div>
+                <span class="gap-item-diff diff-unmeasured">20위 밖 (직접 점검)</span>
               </div>
             `
             : `
@@ -1453,19 +1627,55 @@
           }
 
           actionBox.innerHTML = `
-            <!-- ① 최우선 전환 카드: 매일 아침 카톡 순위 · 경쟁사 리뷰 변동 알림 (월 9,900원 얼리버드 사전 신청) -->
-            <div id="kakaoDailyAlertCard" style="margin-top:20px; padding:18px 16px; background:#0f172a; border-radius:14px; border:1px solid #334155; color:#ffffff; box-shadow:0 4px 16px rgba(0,0,0,0.08); word-break:keep-all; overflow-wrap:break-word; box-sizing:border-box; width:100%; max-width:100%; overflow:hidden;">
+            <!-- ① 1차 저마찰 무료 전환 카드: 이메일 1칸 비교 리포트 · 주간 변동 요약 -->
+            <div class="email-lead-card" id="emailReportLeadCard">
+              <div class="elc-badge">
+                <i class="fa-solid fa-envelope-open-text"></i> <span>가입 없음 · 이메일 1칸 무료 신청</span>
+              </div>
+              <h3 class="elc-title">
+                [무료] 조회한 1~5위 비교 리포트 · 주간 순위 변동 요약 메일 받기
+              </h3>
+              <p class="elc-desc">
+                현재 조회하신 <b>[${escapeHtml(targetKw)}]</b> 상권의 1위·5위 비교 수치와 ${targetStore ? `<b>${escapeHtml(targetStore)}</b> 맞춤 보강 체크리스트` : '상권별 핵심 보강 체크리스트'}를 입력하신 이메일로 보내드립니다.
+              </p>
+              <div id="emailReportFormInner">
+                <div class="elc-form-row">
+                  <input
+                    type="email"
+                    id="reportEmailInput"
+                    class="elc-input"
+                    placeholder="리포트를 받을 이메일 주소 입력 (예: owner@naver.com)"
+                    autocomplete="email"
+                  />
+                  <button
+                    type="button"
+                    id="btnSubmitEmailReport"
+                    class="elc-btn"
+                    onclick="window.submitEmailReportLead()"
+                  >
+                    <i class="fa-solid fa-paper-plane"></i> <span>무료 비교 리포트 받기</span>
+                  </button>
+                </div>
+                <label class="elc-consent">
+                  <input type="checkbox" id="reportEmailPrivacyAgree" style="width:15px; height:15px; margin-top:2px; accent-color:#2563eb; cursor:pointer; flex-shrink:0;" />
+                  <span>[필수] 무료 비교 리포트 및 주간 순위 요약 발송을 위한 이메일 수집·이용 동의 (<a href="/privacy" target="_blank" rel="noopener" style="color:#1d4ed8; text-decoration:underline;">전문 보기</a>)</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- ② 2차 선택형 대기 카드: 매일 아침 카톡 순위 · 경쟁사 3곳 리뷰 변동 사전 체험 대기 -->
+            <div id="kakaoDailyAlertCard" style="margin-top:16px; padding:18px 16px; background:#0f172a; border-radius:14px; border:1px solid #334155; color:#ffffff; box-shadow:0 4px 16px rgba(0,0,0,0.08); word-break:keep-all; overflow-wrap:break-word; box-sizing:border-box; width:100%; max-width:100%; overflow:hidden;">
               <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap:16px; align-items:start; width:100%; box-sizing:border-box;">
-                <!-- 좌측 설명 및 얼리버드 사전 신청 -->
+                <!-- 좌측 설명 및 무료 사전 체험 신청 -->
                 <div style="width:100%; max-width:100%; box-sizing:border-box;">
                   <div style="display:inline-flex; align-items:center; gap:6px; background:rgba(254,240,138,0.14); color:#fde047; border:1px solid rgba(254,240,138,0.3); font-size:11.5px; font-weight:700; padding:4px 12px; border-radius:999px; margin-bottom:10px; max-width:100%; box-sizing:border-box;">
-                    <i class="fa-solid fa-bell"></i> <span>얼리버드 사전 신청 · 월 9,900원 예정 (현재 결제 없음)</span>
+                    <i class="fa-solid fa-bell"></i> <span>무료 사전 체험 대기 · 오픈 시 우선 안내 (결제 없음)</span>
                   </div>
                   <h3 style="font-size:16px; font-weight:800; color:#ffffff; margin:0 0 8px 0; line-height:1.4; word-break:keep-all;">
                     매일 아침 카톡으로 내 매장 순위 · 경쟁사 3곳 리뷰 변동 받아보기
                   </h3>
                   <p style="font-size:12.5px; color:#cbd5e1; margin:0 0 14px 0; line-height:1.62; word-break:keep-all;">
-                    <b>[${escapeHtml(targetKw)}]</b> 일일 순위 변동과 상위 1~3위(<b>${escapeHtml(comp1)} · ${escapeHtml(comp2)} · ${escapeHtml(comp3)}</b>) 영수증·블로그 리뷰 증감을 매일 오전 9시 카카오톡으로 자동 브리핑합니다. 정식 출시 시 월 9,900원 얼리버드 혜택으로 우선 안내해 드립니다.
+                    <b>[${escapeHtml(targetKw)}]</b> 일일 순위 변동과 상위 1~3위(<b>${escapeHtml(comp1)} · ${escapeHtml(comp2)} · ${escapeHtml(comp3)}</b>) 영수증·블로그 리뷰 증감을 매일 오전 9시 카카오톡으로 요약해 드립니다. 정식 오픈 시 무료 사전 체험 안내를 가장 먼저 받아보세요.
                   </p>
                   <div id="kakaoAlertFormInner" style="width:100%; box-sizing:border-box;">
                     <div style="display:flex; flex-direction:column; gap:8px; width:100%; box-sizing:border-box;">
@@ -1479,7 +1689,7 @@
                       <input
                         type="tel"
                         id="kakaoAlertPhoneInput"
-                        placeholder="출시 안내를 받을 휴대폰 번호 (010-0000-0000)"
+                        placeholder="무료 체험 안내를 받을 휴대폰 번호 (010-0000-0000)"
                         maxlength="13"
                         oninput="window.formatPlaceLeadPhone(this)"
                         style="width:100%; max-width:100%; box-sizing:border-box; min-height:44px; padding:10px 12px; border-radius:8px; border:1px solid #475569; background:#1e293b; color:#ffffff; font-size:13px; font-weight:600; outline:none;"
@@ -1496,10 +1706,10 @@
                       style="margin-top:10px; width:100%; max-width:100%; box-sizing:border-box; min-height:46px; padding:12px 14px; border-radius:8px; border:none; background:#fee500; color:#191919; font-size:13px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; line-height:1.45; text-align:center; white-space:normal; word-break:keep-all; transition:all 0.2s;"
                     >
                       <i class="fa-solid fa-bell" style="flex-shrink:0;"></i>
-                      <span>월 9,900원 얼리버드 사전 신청하기 (현재 결제 없음)</span>
+                      <span>무료 사전 체험 · 카톡 일간 알림 신청하기</span>
                     </button>
                     <div style="margin-top:8px; font-size:11px; color:#94a3b8; line-height:1.45;">
-                      ✓ 지금 카드 등록·자동 결제 없음 · 정식 오픈 시 알림톡으로 먼저 안내됩니다
+                      ✓ 지금 카드 등록·유료 결제 없음 · 정식 오픈 시 알림톡으로 무료 체험 먼저 안내됩니다
                     </div>
                   </div>
                 </div>
@@ -1508,7 +1718,7 @@
                 <div style="background:#1e293b; border:1px solid #334155; border-radius:12px; padding:12px; color:#ffffff; width:100%; max-width:100%; box-sizing:border-box; overflow:hidden;">
                   <div style="font-size:11px; font-weight:700; color:#94a3b8; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between; gap:6px;">
                     <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">오전 9시 카톡 브리핑 예시</span>
-                    <span style="background:#334155; color:#fde047; padding:2px 8px; border-radius:999px; font-size:10px; font-weight:700; flex-shrink:0;">얼리버드 대기</span>
+                    <span style="background:#334155; color:#fde047; padding:2px 8px; border-radius:999px; font-size:10px; font-weight:700; flex-shrink:0;">무료 체험 대기</span>
                   </div>
                   <div style="background:#ffffff; border-radius:10px; overflow:hidden; box-shadow:0 4px 12px rgba(0,0,0,0.12); width:100%; box-sizing:border-box;">
                     <div style="background:#fee500; padding:8px 12px; font-size:12px; font-weight:700; color:#191919; word-break:keep-all;">
@@ -1678,7 +1888,7 @@
                 <span class="firm-category">${escapeHtml(item.category || '플레이스')}</span>
                 ${isMatch
                   ? '<span style="font-size:11px; background:#2563eb; color:#ffffff; padding:2px 7px; border-radius:4px; margin-left:6px; font-weight:700;">내 매장</span>'
-                  : `<button type="button" data-kw="${escapeHtml(data.query)}" data-target="${escapeHtml(item.name)}" onclick="quickFill(this.dataset.kw, this.dataset.target)" style="font-size:11px; background:#f1f5f9; color:#475569; border:1px solid #cbd5e1; padding:2px 7px; border-radius:6px; margin-left:6px; font-weight:700; cursor:pointer;">내 매장으로 진단</button>`}
+                  : `<button type="button" class="btn-select-store" data-kw="${escapeHtml(data.query)}" data-target="${escapeHtml(item.name)}" onclick="selectPlaceForDiagnosis(this.dataset.kw, this.dataset.target)">내 매장으로 진단</button>`}
               </td>
               <td class="metric-val">${escapeHtml(item.visitorReviews || '-')}</td>
               <td class="metric-val" style="color:var(--slate-600);">${escapeHtml(item.blogReviews || '-')}</td>
@@ -1711,7 +1921,7 @@
                     <span class="rm-category">${escapeHtml(item.category || '플레이스')}</span>
                     ${isMatch
                       ? '<span class="rm-my-tag">내 매장</span>'
-                      : `<button type="button" data-kw="${escapeHtml(data.query)}" data-target="${escapeHtml(item.name)}" onclick="quickFill(this.dataset.kw, this.dataset.target)" style="font-size:11px; background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; padding:2px 7px; border-radius:6px; font-weight:700; cursor:pointer;">내 매장으로 진단</button>`}
+                      : `<button type="button" class="btn-select-store" data-kw="${escapeHtml(data.query)}" data-target="${escapeHtml(item.name)}" onclick="selectPlaceForDiagnosis(this.dataset.kw, this.dataset.target)">내 매장으로 진단</button>`}
                   </div>
                 </div>
                 <div class="rm-card-metrics">
@@ -1743,9 +1953,10 @@
           applySection.style.display = (data.rankingList && data.rankingList.length > 0) ? 'block' : 'none';
         }
 
-        // 검색 결과 1순위인 순위표가 바로 한눈에 보이도록 상단 고정 헤더(75px)를 고려한 부드러운 스크롤
+        // 검색 결과 상단 요약 바(또는 순위표)가 바로 한눈에 보이도록 상단 고정 헤더(75px)를 고려한 부드러운 스크롤
         setTimeout(() => {
-          const targetEl = rankingCard;
+          const quickBar = document.getElementById('resultQuickActionBar');
+          const targetEl = (quickBar && quickBar.style.display !== 'none') ? quickBar : rankingCard;
           if (targetEl) {
             const headerOffset = 75;
             const elementPosition = targetEl.getBoundingClientRect().top;
@@ -2231,7 +2442,109 @@
         }
       };
 
-      // Stage 3: 일간 순위 & 경쟁사 3곳 브리핑 출시 사전 알림 신청 (무료) 핸들러
+      // Stage 1: 이메일 1칸 무료 1~5위 비교 리포트 · 주간 변동 요약 신청 핸들러
+      window.submitEmailReportLead = async function() {
+        const emailEl = document.getElementById('reportEmailInput');
+        const agreeEl = document.getElementById('reportEmailPrivacyAgree');
+        const btnEl = document.getElementById('btnSubmitEmailReport');
+        const formInner = document.getElementById('emailReportFormInner');
+
+        const emailVal = emailEl ? emailEl.value.trim() : '';
+        const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+        if (!emailPattern.test(emailVal)) {
+          showToast('리포트를 받으실 정확한 이메일 주소를 입력해 주세요.');
+          if (emailEl) emailEl.focus();
+          return;
+        }
+
+        if (!agreeEl || !agreeEl.checked) {
+          showToast('리포트 발송을 위해 이메일 수집 및 이용에 동의해 주세요.');
+          if (agreeEl) agreeEl.focus();
+          return;
+        }
+
+        const d = window.currentPlaceData || {};
+        const diag = window.currentPlaceDiagSummary || {};
+        const kw = d.query || inputKeyword.value.trim();
+        const storeName = (d.myPlace && d.myPlace.name) || d.target || inputTarget.value.trim() || `${kw} 상권 진단`;
+        const myRank = d.myPlace ? `현재 ${d.myPlace.rank}위` : (d.target ? '20위권 밖 (미노출)' : '상호 미지정 (Top 1~5 기준)');
+        const top3Competitors = (d.rankingList || []).slice(0, 3).map(it => `${it.rank}위 ${it.name}`).join(', ');
+
+        if (btnEl) {
+          btnEl.disabled = true;
+          btnEl.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> <span>접수 중...</span>';
+        }
+
+        try {
+          const res = await fetch('/api/leads', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              toolSource: 'place',
+              leadType: 'place_report_email',
+              businessName: storeName,
+              name: storeName,
+              email: emailVal,
+              metadata: {
+                inquiryType: '1~5위 비교 리포트 · 주간 순위 변동 무료 이메일 신청',
+                privacyConsent: true,
+                consentTimestamp: new Date().toISOString(),
+                keyword: kw,
+                location: kw,
+                currentRank: myRank,
+                diagnosisScore: diag.diagScore ?? null,
+                top1Name: diag.top1Name || '',
+                top5Name: diag.rank5Name || '',
+                monitoredCompetitors: top3Competitors,
+                message: `[이메일 무료 비교 리포트 · 주간 변동 요약 신청]\n• 수신 이메일: ${emailVal}\n• 조회 키워드: ${kw}\n• 대상 매장: ${storeName} (${myRank})\n• 상위 3곳 참고: ${top3Competitors}`
+              }
+            })
+          });
+
+          const result = await res.json();
+          if (!res.ok || !result.success) {
+            showToast(result.error || '리포트 신청 중 오류가 발생했습니다.');
+            if (btnEl) {
+              btnEl.disabled = false;
+              btnEl.innerHTML = '<i class="fa-solid fa-paper-plane"></i> <span>무료 비교 리포트 받기</span>';
+            }
+            return;
+          }
+
+          if (formInner) {
+            formInner.innerHTML = `
+              <div style="background:#eff6ff; border:1.5px solid #2563eb; border-radius:12px; padding:16px; color:#0f172a; word-break:keep-all; overflow-wrap:break-word;">
+                <div style="font-size:14.5px; font-weight:800; color:#1d4ed8; margin-bottom:6px;">
+                  <i class="fa-solid fa-circle-check"></i> [${escapeHtml(kw)}] 무료 비교 리포트 신청 완료
+                </div>
+                <p style="font-size:12.5px; color:#334155; margin:0; line-height:1.6;">
+                  입력하신 <b>${escapeHtml(emailVal)}</b> 주소로 상위 1~5위 비교 진단 리포트 및 주간 요약 안내가 순차 발송됩니다.
+                </p>
+              </div>
+            `;
+          }
+          window.trackPostSyncEvent?.('place_result_cta_click', {
+            cta_type: 'email_report_submit',
+            keyword: kw,
+            has_target: Boolean(d.myPlace || d.target)
+          });
+          window.trackPostSyncEvent?.('generate_lead', {
+            lead_type: 'place_report_email',
+            keyword: kw,
+            has_target: Boolean(d.myPlace || d.target)
+          });
+          showToast('무료 비교 리포트 이메일 신청이 완료되었습니다.');
+        } catch (err) {
+          console.error(err);
+          showToast('네트워크 통신 오류가 발생했습니다.');
+          if (btnEl) {
+            btnEl.disabled = false;
+            btnEl.innerHTML = '<i class="fa-solid fa-paper-plane"></i> <span>무료 비교 리포트 받기</span>';
+          }
+        }
+      };
+
+      // Stage 2: 일간 순위 & 경쟁사 3곳 브리핑 무료 사전 체험 대기 신청 핸들러
       window.submitKakaoAlertSubscription = async function() {
         const storeEl = document.getElementById('kakaoAlertStoreInput');
         const phoneEl = document.getElementById('kakaoAlertPhoneInput');
@@ -2268,7 +2581,7 @@
 
         if (btnEl) {
           btnEl.disabled = true;
-          btnEl.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> <span>사전 알림 신청 접수 중...</span>';
+          btnEl.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> <span>사전 체험 신청 접수 중...</span>';
         }
 
         try {
@@ -2277,13 +2590,13 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               toolSource: 'place',
-              leadType: 'kakao_daily_alert_9900',
+              leadType: 'kakao_daily_alert_waitlist',
               businessName: storeName,
               name: storeName,
               phone: phoneVal,
               metadata: {
-                inquiryType: '일간 순위 & 경쟁사 3곳 브리핑 월 9,900원 얼리버드 사전 신청 (결제 없음)',
-                subscriptionPlan: 'earlybird_9900_prelaunch',
+                inquiryType: '일간 순위 & 경쟁사 3곳 브리핑 무료 사전 체험 대기 (결제 없음)',
+                subscriptionPlan: 'kakao_daily_free_trial_waitlist',
                 privacyConsent: true,
                 consentTimestamp: new Date().toISOString(),
                 keyword: kw,
@@ -2291,17 +2604,17 @@
                 currentRank: myRank,
                 diagnosisScore: diag.diagScore ?? null,
                 monitoredCompetitors: top3Competitors,
-                message: `[월 9,900원 얼리버드 사전 신청(결제 없음)]\n• 관심 키워드: ${kw}\n• 내 매장: ${storeName} (${myRank})\n• 참고 상위 매장 3곳: ${top3Competitors}\n• 알림 수신 번호: ${phoneVal}`
+                message: `[카톡 일간 브리핑 무료 사전 체험 대기]\n• 관심 키워드: ${kw}\n• 내 매장: ${storeName} (${myRank})\n• 참고 상위 매장 3곳: ${top3Competitors}\n• 알림 수신 번호: ${phoneVal}`
               }
             })
           });
 
           const result = await res.json();
           if (!res.ok || !result.success) {
-            showToast(result.error || '사전 알림 신청 중 오류가 발생했습니다.');
+            showToast(result.error || '사전 체험 신청 중 오류가 발생했습니다.');
             if (btnEl) {
               btnEl.disabled = false;
-              btnEl.innerHTML = '<i class="fa-solid fa-bell" style="flex-shrink:0;"></i> <span>월 9,900원 얼리버드 사전 신청하기 (현재 결제 없음)</span>';
+              btnEl.innerHTML = '<i class="fa-solid fa-bell" style="flex-shrink:0;"></i> <span>무료 사전 체험 · 카톡 일간 알림 신청하기</span>';
             }
             return;
           }
@@ -2310,10 +2623,10 @@
             formInner.innerHTML = `
               <div style="background:#0f172a; border:1.5px solid #facc15; border-radius:12px; padding:16px; color:#ffffff; word-break:keep-all; overflow-wrap:break-word;">
                 <div style="font-size:14.5px; font-weight:800; color:#facc15; margin-bottom:6px;">
-                  <i class="fa-solid fa-circle-check"></i> [${escapeHtml(storeName)}] 얼리버드 사전 신청 완료
+                  <i class="fa-solid fa-circle-check"></i> [${escapeHtml(storeName)}] 무료 사전 체험 대기 완료
                 </div>
                 <p style="font-size:12.5px; color:#e2e8f0; margin:0; line-height:1.6;">
-                  입력하신 <b>${escapeHtml(phoneVal)}</b> 번호로 <b>[${escapeHtml(kw)}]</b> 일일 순위·경쟁사 브리핑 정식 오픈 시 월 9,900원 얼리버드 혜택으로 우선 안내해 드립니다. (자동 결제·유료 청구 없음)
+                  입력하신 <b>${escapeHtml(phoneVal)}</b> 번호로 <b>[${escapeHtml(kw)}]</b> 일일 순위·경쟁사 브리핑 정식 오픈 시 무료 사전 체험 안내를 가장 먼저 보내드립니다. (유료 결제 없음)
                 </p>
               </div>
             `;
@@ -2321,21 +2634,19 @@
           window.trackPostSyncEvent?.('submit_waitlist', {
             keyword: kw,
             source: 'place_kakao_alert',
-            plan: 'earlybird_9900',
+            plan: 'free_trial_waitlist'
           });
           window.trackPostSyncEvent?.('generate_lead', {
-            lead_type: 'kakao_daily_alert_9900',
-            keyword: kw,
-            value: 9900,
-            currency: 'KRW',
+            lead_type: 'kakao_daily_alert_waitlist',
+            keyword: kw
           });
-          showToast('얼리버드 사전 알림 신청이 완료되었습니다.');
+          showToast('무료 사전 체험 대기 신청이 완료되었습니다.');
         } catch (err) {
           console.error(err);
           showToast('네트워크 통신 오류가 발생했습니다.');
           if (btnEl) {
             btnEl.disabled = false;
-            btnEl.innerHTML = '<i class="fa-solid fa-bell" style="flex-shrink:0;"></i> <span>월 9,900원 얼리버드 사전 신청하기 (현재 결제 없음)</span>';
+            btnEl.innerHTML = '<i class="fa-solid fa-bell" style="flex-shrink:0;"></i> <span>무료 사전 체험 · 카톡 일간 알림 신청하기</span>';
           }
         }
       };
@@ -2524,7 +2835,7 @@
   </div>
 
   <div class="footer">
-    본 진단서는 네이버 스마트플레이스 실시간 검색 데이터 및 네이버 검색광고 공식 지표를 바탕으로 자동 생성된 1차 분석 리포트입니다. (PostSync 플레이스 연구소)
+    본 진단서는 네이버 스마트플레이스 실시간 검색 데이터 및 네이버 검색광고 공식 지표를 바탕으로 자동 생성된 1차 분석 리포트입니다. (PostSync · postsyncapp.com)
   </div>
 </body>
 </html>`);

@@ -54,7 +54,7 @@ export async function generateMetadata({
       title: profile.metaTitle,
       description: profile.metaDescription,
       url: canonicalUrl,
-      siteName: 'PostSync 플레이스 연구소',
+      siteName: 'PostSync',
       locale: 'ko_KR',
       type: 'website',
       images: [
@@ -148,7 +148,7 @@ export default async function IndustryPlacePage({
       {
         '@type': 'Organization',
         '@id': 'https://www.postsyncapp.com/#organization',
-        name: 'PostSync 플레이스 연구소 (와이엠랩스)',
+        name: 'PostSync (와이엠랩스)',
         url: 'https://www.postsyncapp.com/about',
         email: 'support@postsyncapp.com',
       },
@@ -530,7 +530,7 @@ export default async function IndustryPlacePage({
       <footer className="bg-white border-t border-slate-200/80 py-10 px-4 sm:px-6 lg:px-8 text-xs text-slate-500 mt-12">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="font-bold text-slate-700">
-            © 2026 PostSync 플레이스 연구소 (와이엠랩스 · YM Labs)
+            © 2026 PostSync (와이엠랩스 · YM Labs)
           </div>
           <div className="flex flex-wrap items-center justify-center gap-4 font-semibold text-slate-600">
             <Link href="/" className="hover:text-slate-900 transition-colors">포털 홈</Link>

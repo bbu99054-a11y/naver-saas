@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     description:
       '과태료 0건, 수임 전환 4배! 변호사·의사·세무사·노무사 2026년 개정 광고 규제 20대 금지어 사전 및 네이버 AI 브리핑 상위노출 지침서 (A4 소장용 실전 가이드 PDF 제공)',
     url: 'https://www.postsyncapp.com/guide/ad-law-2026',
-    siteName: 'PostSync 플레이스 연구소',
+    siteName: 'PostSync',
     locale: 'ko_KR',
     type: 'article',
     images: [
@@ -58,7 +58,7 @@ export default function AdLawLayout({
     },
     publisher: {
       '@type': 'Organization',
-      name: 'PostSync 플레이스 연구소 (와이엠랩스)',
+      name: 'PostSync (와이엠랩스)',
       url: 'https://www.postsyncapp.com',
       logo: {
         '@type': 'ImageObject',

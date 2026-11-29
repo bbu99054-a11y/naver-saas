@@ -23,16 +23,16 @@ import HeroPlaceSearch from '@/components/home/HeroPlaceSearch'
 import GlobalHeader from '@/components/common/GlobalHeader'
 
 export const metadata: Metadata = {
-  title: 'PostSync 플레이스 연구소 · 스마트플레이스 종합 진단 · 리뷰 QR · 소개글 금칙어 무료 포털',
+  title: '네이버 플레이스 순위 조회 · 리뷰 QR · 소개글 금칙어 무료 진단 포털 | PostSync',
   description: '자영업 사장님과 로컬 마케터를 위한 네이버 스마트플레이스 무료 솔루션 포털. 매장 영수증 리뷰 QR 안내판 제작, 상세설명 2,000자 금칙어 검사, AI 리뷰 답글 생성 및 실시간 순위 분석 도구를 회원가입 없이 이용하세요.',
   alternates: {
     canonical: 'https://www.postsyncapp.com',
   },
   openGraph: {
-    title: 'PostSync 플레이스 연구소 · 스마트플레이스 종합 진단 & 자영업 무료 마케팅 포털',
+    title: '네이버 플레이스 순위 조회 · 스마트플레이스 무료 진단 · 리뷰 QR · 금칙어 검사 | PostSync',
     description: '영수증 리뷰 QR 제작, 상세설명 금칙어 검사, AI 리뷰 답글 생성 및 스마트플레이스 1위 매장 비교 진단 도구를 무료로 제공합니다.',
     url: 'https://www.postsyncapp.com',
-    siteName: 'PostSync 플레이스 연구소',
+    siteName: 'PostSync',
     locale: 'ko_KR',
     type: 'website',
     images: [
@@ -40,13 +40,13 @@ export const metadata: Metadata = {
         url: 'https://www.postsyncapp.com/placesync_profile_A.jpg',
         width: 1200,
         height: 630,
-        alt: 'PostSync 플레이스 연구소 포털',
+        alt: 'PostSync 네이버 스마트플레이스 무료 진단 포털',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'PostSync 플레이스 연구소 · 스마트플레이스 종합 진단 & 자영업 무료 마케팅 포털',
+    title: '네이버 플레이스 순위 조회 · 스마트플레이스 무료 진단 · 리뷰 QR · 금칙어 검사 | PostSync',
     description: '영수증 리뷰 QR 제작, 상세설명 금칙어 검사, AI 리뷰 답글 생성 및 스마트플레이스 1위 매장 비교 진단 도구를 무료로 제공합니다.',
     images: ['https://www.postsyncapp.com/placesync_profile_A.jpg'],
   },
@@ -154,7 +154,7 @@ export default function HomePage() {
         '@type': 'WebSite',
         '@id': 'https://www.postsyncapp.com/#website',
         url: 'https://www.postsyncapp.com',
-        name: 'PostSync 플레이스 연구소 · 스마트플레이스 종합 진단 포털',
+        name: 'PostSync · 네이버 스마트플레이스 순위 조회 · 무료 진단 포털',
         description:
           '2026 네이버 스마트플레이스 실시간 순위 조회, 1위 매장 비교 진단, 검색 최적화(SEO/GEO) 실전 칼럼 및 무료 비즈니스 웹 유틸리티 포털',
         inLanguage: 'ko-KR',
@@ -174,7 +174,7 @@ export default function HomePage() {
         '@type': 'Organization',
         '@id': 'https://www.postsyncapp.com/#organization',
         name: '와이엠랩스 (YM Labs)',
-        alternateName: 'PostSync 플레이스 연구소',
+        alternateName: 'PostSync (포스트싱크)',
         url: 'https://www.postsyncapp.com',
         email: 'support@postsyncapp.com',
         founder: {
@@ -635,7 +635,7 @@ export default function HomePage() {
                 <div className="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-sm">
                   P
                 </div>
-                <span className="text-base font-bold text-[#1F2328]">PostSync 플레이스 연구소</span>
+                <span className="text-base font-bold text-[#1F2328]">PostSync</span>
               </div>
               <p className="text-xs text-[#57606a] leading-relaxed max-w-md">
                 PostSync(와이엠랩스 운영)는 네이버 스마트플레이스 노출 알고리즘, 로컬 검색 최적화(SEO/GEO), 광고 컴플라이언스를 분석하는 데이터 연구 플랫폼이자 비즈니스 웹 유틸리티 포털입니다.

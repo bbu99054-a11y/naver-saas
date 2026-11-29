@@ -2000,3 +2000,270 @@
       transform: translateY(-1px);
       box-shadow: 0 6px 22px rgba(37, 99, 235, 0.45);
     }
+
+    /* 🎯 결과 화면 상단 행동 바 (1~5위 요약 + 매장 1클릭 선택 유도) */
+    .result-quick-bar {
+      background: #ffffff;
+      border: 1px solid #bfdbfe;
+      border-left: 4px solid #2563eb;
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      margin-top: 24px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+    .rqb-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #1d4ed8;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 3px 10px;
+      border-radius: 999px;
+      line-height: 1.3;
+    }
+    .rqb-heading {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.35;
+      text-wrap: balance;
+      margin: 8px 0 4px 0;
+    }
+    .rqb-sub {
+      font-size: 13px;
+      color: #475569;
+      line-height: 1.6;
+      text-wrap: pretty;
+      max-width: 38rem;
+      margin: 0;
+    }
+    .rqb-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .rqb-chip {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 12px;
+      color: #334155;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+    .rqb-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .rqb-btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: 9px;
+      background: #2563eb;
+      color: #ffffff;
+      border: 1px solid #1d4ed8;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      line-height: 1.3;
+      transition: background 0.15s ease;
+    }
+    .rqb-btn-primary:hover {
+      background: #1d4ed8;
+    }
+    .rqb-btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: 9px;
+      background: #f8fafc;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      line-height: 1.3;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .rqb-btn-secondary:hover {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: #1d4ed8;
+    }
+
+    /* 순위표 내 매장 선택 버튼 시인성 강화 */
+    .btn-select-store {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 28px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #93c5fd;
+      cursor: pointer;
+      line-height: 1.2;
+      margin-left: 6px;
+      transition: all 0.15s ease;
+    }
+    .btn-select-store:hover {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+    .rm-name-wrap .btn-select-store {
+      margin-left: 0;
+    }
+
+    /* ✉️ 1차 저마찰 전환 카드 (이메일 1칸 무료 리포트) */
+    .email-lead-card {
+      background: #ffffff;
+      border: 2px solid #2563eb;
+      border-radius: 14px;
+      padding: 20px;
+      margin-top: 18px;
+      box-shadow: 0 4px 16px rgba(37, 99, 235, 0.08);
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      box-sizing: border-box;
+    }
+    .elc-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      line-height: 1.3;
+    }
+    .elc-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.35;
+      text-wrap: balance;
+      margin: 0 0 6px 0;
+    }
+    .elc-desc {
+      font-size: 13px;
+      color: #475569;
+      line-height: 1.6;
+      text-wrap: pretty;
+      max-width: 38rem;
+      margin: 0 0 14px 0;
+    }
+    .elc-form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: stretch;
+    }
+    .elc-input {
+      flex: 1 1 240px;
+      min-width: 0;
+      min-height: 46px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-sizing: border-box;
+    }
+    .elc-input:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+    }
+    .elc-btn {
+      flex: 0 1 auto;
+      min-height: 46px;
+      padding: 11px 20px;
+      border-radius: 10px;
+      border: none;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      line-height: 1.35;
+      transition: background 0.15s ease;
+    }
+    .elc-btn:hover {
+      background: #1d4ed8;
+    }
+    .elc-consent {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 12px;
+      color: #475569;
+      line-height: 1.5;
+      cursor: pointer;
+    }
+
+    @media (max-width: 640px) {
+      .all-in-one-solution-card {
+        padding: 16px 12px;
+      }
+      .aio-gap-box {
+        padding: 12px 10px;
+      }
+      .result-quick-bar,
+      .email-lead-card,
+      .ranking-card {
+        padding: 14px 12px;
+      }
+      .elc-form-row {
+        flex-direction: column;
+      }
+      .elc-input,
+      .elc-btn,
+      .rqb-btn-primary,
+      .rqb-btn-secondary {
+        width: 100%;
+      }
+      .rqb-actions {
+        flex-direction: column;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .rm-card-metrics {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }

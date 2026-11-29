@@ -153,6 +153,7 @@ export async function POST(req: Request) {
       const msg = `${headerLabel}\n\n` +
         `🏪 상호/성함: ${cleanBusinessName || cleanName}\n` +
         `📱 휴대폰: ${cleanPhone || '미기재'}\n` +
+        (hasValidEmail ? `📧 이메일: ${cleanEmail}\n` : '') +
         (budgetRangeStr ? `💰 월 가용 예산: ${budgetRangeStr}\n` : '') +
         (storeStatusStr ? `📊 매장 상태: ${storeStatusStr}\n` : '') +
         (callbackTimeStr ? `⏰ 희망 연락시간: ${callbackTimeStr}\n` : '') +
