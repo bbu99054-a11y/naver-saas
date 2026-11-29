@@ -2466,13 +2466,15 @@
         const d = window.currentPlaceData || {};
         const diag = window.currentPlaceDiagSummary || {};
         const kw = d.query || inputKeyword.value.trim();
-        const storeName = (d.myPlace && d.myPlace.name) || d.target || inputTarget.value.trim() || `${kw} 상권 진단`;
+        const rawTargetName = (d.myPlace && d.myPlace.name) || d.target || inputTarget.value.trim();
+        const storeName = rawTargetName || `${kw} 상권 진단`;
+        const targetPlaceId = (d.myPlace && d.myPlace.id) ? String(d.myPlace.id) : '';
         const myRank = d.myPlace ? `현재 ${d.myPlace.rank}위` : (d.target ? '20위권 밖 (미노출)' : '상호 미지정 (Top 1~5 기준)');
         const top3Competitors = (d.rankingList || []).slice(0, 3).map(it => `${it.rank}위 ${it.name}`).join(', ');
 
         if (btnEl) {
           btnEl.disabled = true;
-          btnEl.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> <span>접수 중...</span>';
+          btnEl.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> <span>발송 중...</span>';
         }
 
         try {
@@ -2490,6 +2492,8 @@
                 privacyConsent: true,
                 consentTimestamp: new Date().toISOString(),
                 keyword: kw,
+                target: rawTargetName || '',
+                targetPlaceId,
                 location: kw,
                 currentRank: myRank,
                 diagnosisScore: diag.diagScore ?? null,
@@ -2503,22 +2507,40 @@
 
           const result = await res.json();
           if (!res.ok || !result.success) {
-            showToast(result.error || '리포트 신청 중 오류가 발생했습니다.');
+            const errMsg = result.error || '리포트 신청 중 오류가 발생했습니다.';
+            showToast(errMsg);
             if (btnEl) {
               btnEl.disabled = false;
               btnEl.innerHTML = '<i class="fa-solid fa-paper-plane"></i> <span>무료 비교 리포트 받기</span>';
+            }
+            if (formInner && (result.emailStatus === 'COOLDOWN' || result.emailStatus === 'LIMIT_REACHED')) {
+              const prevNotice = document.getElementById('emailReportStatusNotice');
+              if (prevNotice) prevNotice.remove();
+              const notice = document.createElement('div');
+              notice.id = 'emailReportStatusNotice';
+              notice.style.cssText = 'margin-top:10px; padding:10px 12px; border-radius:8px; background:#fffbeb; border:1px solid #fde68a; color:#92400e; font-size:12px; line-height:1.55; word-break:keep-all;';
+              notice.textContent = errMsg;
+              formInner.appendChild(notice);
             }
             return;
           }
 
           if (formInner) {
+            const isSentNow = result.emailStatus === 'SENT';
+            const titleText = isSentNow
+              ? `[${escapeHtml(kw)}] 1~5위 비교 리포트 발송 완료`
+              : `[${escapeHtml(kw)}] 비교 리포트 신청 접수 완료`;
+            const bodyHtml = isSentNow
+              ? `방금 <b>${escapeHtml(emailVal)}</b> 주소로 1~5위 비교 리포트를 발송했습니다. 1~2분 내 미수신 시 스팸함을 확인해 주세요. (매주 월요일 오전 주간 변동 요약 · 최대 12주 · 메일 하단에서 언제든 수신거부 가능)`
+              : `입력하신 <b>${escapeHtml(emailVal)}</b> 주소로 접수는 완료되었으나 메일 발송이 일시 지연되어 확인 후 순차 발송됩니다.`;
+
             formInner.innerHTML = `
               <div style="background:#eff6ff; border:1.5px solid #2563eb; border-radius:12px; padding:16px; color:#0f172a; word-break:keep-all; overflow-wrap:break-word;">
                 <div style="font-size:14.5px; font-weight:800; color:#1d4ed8; margin-bottom:6px;">
-                  <i class="fa-solid fa-circle-check"></i> [${escapeHtml(kw)}] 무료 비교 리포트 신청 완료
+                  <i class="fa-solid fa-circle-check"></i> ${titleText}
                 </div>
                 <p style="font-size:12.5px; color:#334155; margin:0; line-height:1.6;">
-                  입력하신 <b>${escapeHtml(emailVal)}</b> 주소로 상위 1~5위 비교 진단 리포트 및 주간 요약 안내가 순차 발송됩니다.
+                  ${bodyHtml}
                 </p>
               </div>
             `;

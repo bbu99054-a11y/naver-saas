@@ -2,8 +2,8 @@ import { NextResponse } from 'next/server';
 import {
   extractCommercialCoords,
   fetchLiveNaverPlaceRanking,
-  PlaceItem,
-} from '../rank/route';
+  type PlaceItem,
+} from '@/lib/naver/placeRankService';
 import {
   getClientIp,
   checkPersistentIpRateLimit,

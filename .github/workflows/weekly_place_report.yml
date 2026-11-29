@@ -1,0 +1,145 @@
+name: Weekly Place Report Automation
+
+on:
+  schedule:
+    # 매주 월요일 UTC 01:17 = 한국 시간(KST) 오전 10:17 (주간 리포트 청크 배치)
+    - cron: '17 1 * * 1'
+    # 매주 목요일 UTC 01:17 = 한국 시간(KST) 오전 10:17 (Supabase 무료 플랜 7일 자동 일시정지 예방 Keepalive)
+    - cron: '17 1 * * 4'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: '실행 모드 선택'
+        required: true
+        default: 'weekly_report'
+        type: choice
+        options:
+          - weekly_report
+          - keepalive
+          - dry_run
+
+jobs:
+  run-weekly-place-report:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Execute weekly report chunks or DB keepalive
+        env:
+          SITE_URL: ${{ vars.POSTSYNC_SITE_URL || 'https://www.postsyncapp.com' }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_SCHEDULE: ${{ github.event.schedule }}
+          DISPATCH_MODE: ${{ inputs.mode }}
+        run: |
+          node -e '
+            const siteUrl = (process.env.SITE_URL || "https://www.postsyncapp.com").replace(/\/+$/, "");
+            const cronSecret = (process.env.CRON_SECRET || "").trim();
+            const tgToken = (process.env.TELEGRAM_BOT_TOKEN || "").trim();
+            const tgChatId = (process.env.TELEGRAM_CHAT_ID || "").trim();
+
+            if (!cronSecret) {
+              console.error("CRON_SECRET secret is missing.");
+              process.exit(1);
+            }
+
+            let mode = "weekly_report";
+            if (process.env.EVENT_NAME === "workflow_dispatch" && process.env.DISPATCH_MODE) {
+              mode = process.env.DISPATCH_MODE;
+            } else if (process.env.EVENT_SCHEDULE === "17 1 * * 4") {
+              mode = "keepalive";
+            }
+
+            async function sendTelegram(msg) {
+              if (!tgToken || !tgChatId) return;
+              try {
+                await fetch(`https://api.telegram.org/bot${tgToken}/sendMessage`, {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ chat_id: tgChatId, text: msg }),
+                });
+              } catch (e) {
+                console.error("Telegram notify error:", e.message);
+              }
+            }
+
+            (async () => {
+              if (mode === "keepalive") {
+                const res = await fetch(`${siteUrl}/api/cron/weekly-place-report?ping=1`, {
+                  headers: { Authorization: `Bearer ${cronSecret}` },
+                });
+                const body = await res.json().catch(() => ({}));
+                if (!res.ok || !body.ok) {
+                  const errMsg = `⚠️ [PostSync] 목요일 Supabase Keepalive 핑 실패\nHTTP ${res.status}: ${body.error || "Unknown"}`;
+                  console.error(errMsg);
+                  await sendTelegram(errMsg);
+                  process.exit(1);
+                }
+                console.log("Supabase keepalive ping OK:", body);
+                return;
+              }
+
+              const dryRun = mode === "dry_run";
+              let totalProcessed = 0;
+              let totalSent = 0;
+              let totalFailed = 0;
+              let totalExpired = 0;
+              let remaining = 0;
+              const errors = [];
+
+              for (let chunk = 1; chunk <= 30; chunk++) {
+                const res = await fetch(`${siteUrl}/api/cron/weekly-place-report`, {
+                  method: "POST",
+                  headers: {
+                    Authorization: `Bearer ${cronSecret}`,
+                    "Content-Type": "application/json",
+                  },
+                  body: JSON.stringify({ batchSize: 5, dryRun }),
+                });
+
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok || !data.ok) {
+                  const errText = `HTTP ${res.status}: ${(data.errors || [data.error || "Batch call failed"]).join(", ")}`;
+                  errors.push(errText);
+                  await sendTelegram(`🚨 [PostSync 주간 플레이스 리포트 배치 오류]\n청크 #${chunk} 중단: ${errText}`);
+                  process.exit(1);
+                }
+
+                totalProcessed += Number(data.processed || 0);
+                totalSent += Number(data.sent || 0);
+                totalFailed += Number(data.failed || 0);
+                totalExpired += Number(data.expired || 0);
+                remaining = Number(data.remaining || 0);
+                if (Array.isArray(data.errors) && data.errors.length > 0) {
+                  errors.push(...data.errors);
+                }
+
+                console.log(`Chunk #${chunk}:`, data);
+                if (!data.hasMore || Number(data.processed || 0) === 0 || dryRun) {
+                  break;
+                }
+              }
+
+              const summary = [
+                `📊 [PostSync 주간 플레이스 리포트 배치 완료]${dryRun ? " (DRY RUN)" : ""}`,
+                `• 처리: ${totalProcessed}건 · 발송 성공: ${totalSent}건 · 실패: ${totalFailed}건 · 12주 만료: ${totalExpired}건`,
+                remaining > 0 ? `• 잔여 대기: ${remaining}건` : "• 잔여 대기: 0건",
+                errors.length > 0 ? `• 오류 내역:\n  - ${errors.slice(0, 5).join("\n  - ")}` : "",
+              ].filter(Boolean).join("\n");
+
+              console.log(summary);
+              await sendTelegram(summary);
+              if (totalFailed > 0 && totalSent === 0) {
+                process.exit(1);
+              }
+            })().catch(async (err) => {
+              console.error(err);
+              await sendTelegram(`🚨 [PostSync 주간 플레이스 리포트 치명 오류]\n${err.message}`);
+              process.exit(1);
+            });
+          '

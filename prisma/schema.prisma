@@ -202,5 +202,32 @@ model PlaceRankCache {
   @@map("place_rank_caches")
 }
 
+model PlaceReportSubscription {
+  id                  String    @id @default(cuid())
+  emailHash           String    @map("email_hash")
+  emailEncrypted      String    @map("email_encrypted")
+  keyword             String
+  targetName          String    @default("") @map("target_name")
+  targetPlaceId       String?   @map("target_place_id")
+  status              String    @default("ACTIVE")
+  unsubscribeToken    String    @unique @map("unsubscribe_token")
+  lastRank            Int?      @map("last_rank")
+  lastSnapshot        Json?     @map("last_snapshot")
+  initialSentAt       DateTime? @map("initial_sent_at") @db.Timestamptz(6)
+  lastWeeklySentAt    DateTime? @map("last_weekly_sent_at") @db.Timestamptz(6)
+  weeklySentCount     Int       @default(0) @map("weekly_sent_count")
+  maxWeeklyCount      Int       @default(12) @map("max_weekly_count")
+  nextRunAt           DateTime  @map("next_run_at") @db.Timestamptz(6)
+  consecutiveFailures Int       @default(0) @map("consecutive_failures")
+  unsubscribedAt      DateTime? @map("unsubscribed_at") @db.Timestamptz(6)
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@unique([emailHash, keyword, targetName], map: "uq_place_report_sub_email_kw_target")
+  @@index([status, nextRunAt], map: "idx_place_report_sub_status_next_run")
+  @@index([emailHash, status], map: "idx_place_report_sub_email_status")
+  @@map("place_report_subscriptions")
+}
+
 
 

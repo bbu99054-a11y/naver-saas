@@ -59,3 +59,13 @@ export function safeDecrypt(text: string | null | undefined): string {
     return text
   }
 }
+
+// 🔎 평문 없이 중복·쿨다운·상한 조회를 위한 정규화 이메일 SHA-256 해시
+export function hashEmailForLookup(email: string): string {
+  return crypto.createHash('sha256').update(email.trim().toLowerCase()).digest('hex')
+}
+
+// 🔑 원클릭 수신거부 등 추측 불가능한 보안 토큰 생성
+export function generateSecureToken(byteLength: number = 32): string {
+  return crypto.randomBytes(byteLength).toString('hex')
+}
