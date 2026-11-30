@@ -326,6 +326,100 @@ function buildRuleBasedChecklist(snapshot: PlaceWeeklySnapshot): string[] {
   return items.slice(0, 5);
 }
 
+function hasBatchimForEmail(word: string): boolean {
+  const cleaned = word.trim().replace(/[\s"'`)\]}.,!?]+$/g, '');
+  if (!cleaned) return false;
+  const lastChar = cleaned.slice(-1);
+  const code = lastChar.charCodeAt(0);
+  if (code >= 0xac00 && code <= 0xd7a3) {
+    return (code - 0xac00) % 28 !== 0;
+  }
+  return /[013678lmnrLMNR]/.test(lastChar);
+}
+
+function withEmailJosa(word: string, pair: '을/를' | '은/는' | '이/가'): string {
+  const trimmed = word.trim();
+  if (!trimmed) return '';
+  const [consonantForm, vowelForm] = pair.split('/') as [string, string];
+  return `${trimmed}${hasBatchimForEmail(trimmed) ? consonantForm : vowelForm}`;
+}
+
+interface AttainmentMetric {
+  label: string;
+  detail: string;
+  percentText: string;
+  barWidth: number;
+  isExceeded: boolean;
+}
+
+function buildAttainmentMetrics(snapshot: PlaceWeeklySnapshot): AttainmentMetric[] {
+  const my = snapshot.myStore;
+  if (!my) return [];
+  const rank5 = snapshot.top5[Math.min(4, snapshot.top5.length - 1)] || snapshot.top5[0] || null;
+  const rows: AttainmentMetric[] = [];
+
+  if (rank5 && my.visitorReviews !== null && rank5.visitorReviews !== null && rank5.visitorReviews > 0) {
+    const pct = (my.visitorReviews / rank5.visitorReviews) * 100;
+    const isExceeded = pct >= 100;
+    rows.push({
+      label: `영수증 리뷰 (${rank5.rank}위 기준)`,
+      detail: `${my.visitorReviews.toLocaleString('ko-KR')} / ${rank5.visitorReviews.toLocaleString('ko-KR')}건`,
+      percentText: isExceeded ? `${pct.toFixed(1)}% (초과 달성)` : `${pct.toFixed(1)}%`,
+      barWidth: Math.min(100, Math.max(4, Math.round(pct))),
+      isExceeded,
+    });
+  }
+
+  if (rank5 && my.blogReviews !== null && rank5.blogReviews !== null && rank5.blogReviews > 0) {
+    const pct = (my.blogReviews / rank5.blogReviews) * 100;
+    const isExceeded = pct >= 100;
+    rows.push({
+      label: `블로그 리뷰 (${rank5.rank}위 기준)`,
+      detail: `${my.blogReviews.toLocaleString('ko-KR')} / ${rank5.blogReviews.toLocaleString('ko-KR')}건`,
+      percentText: isExceeded ? `${pct.toFixed(1)}% (초과 달성)` : `${pct.toFixed(1)}%`,
+      barWidth: Math.min(100, Math.max(4, Math.round(pct))),
+      isExceeded,
+    });
+  }
+
+  if (my.introLength !== null) {
+    const targetIntroLen = 1500;
+    const pct = (my.introLength / targetIntroLen) * 100;
+    const isExceeded = pct >= 100;
+    rows.push({
+      label: '상세설명 분량 (1,500자 권장)',
+      detail: `${my.introLength.toLocaleString('ko-KR')} / 1,500자`,
+      percentText: isExceeded ? `${pct.toFixed(1)}% (충족)` : `${pct.toFixed(1)}%`,
+      barWidth: Math.min(100, Math.max(4, Math.round(pct))),
+      isExceeded,
+    });
+  }
+
+  const activeFeatures = (my.hasBooking ? 1 : 0) + (my.hasCoupon ? 1 : 0);
+  const featurePct = Math.round((activeFeatures / 2) * 100);
+  rows.push({
+    label: '예약 · 쿠폰 연동 (2종)',
+    detail: `${activeFeatures} / 2개`,
+    percentText: `${featurePct}%`,
+    barWidth: featurePct > 0 ? featurePct : 0,
+    isExceeded: activeFeatures === 2,
+  });
+
+  return rows;
+}
+
+function buildActionableCopySnippets(snapshot: PlaceWeeklySnapshot): {
+  reviewPrompt: string;
+  introHook: string;
+} {
+  const storeName = snapshot.targetName || `${snapshot.query} 매장`;
+  const reviewPrompt = `오늘 ${storeName} 방문은 만족스러우셨나요? QR을 스캔해 네이버 영수증 포토 리뷰를 남겨주시면 [혜택 입력: 예) 음료 1잔 · 사이드 서비스]를 바로 챙겨드립니다!`;
+  const introHook = snapshot.targetName
+    ? `[${snapshot.query}] ${snapshot.targetName}에서 정직한 기본과 세심한 응대로 보답합니다. [대표 메뉴·모임 강점 입력] 등 방문 전 핵심 이용 안내를 지금 확인해 보세요.`
+    : `[${snapshot.query}] ${withEmailJosa(snapshot.query, '을/를')} 찾으시는 고객분들께 정직한 기본과 세심한 응대로 보답합니다. [대표 메뉴·강점 입력] 등 방문 전 이용 안내를 확인해 보세요.`;
+  return { reviewPrompt, introHook };
+}
+
 function renderEmailShell(params: {
   isWeekly: boolean;
   weekNumber?: number;
@@ -353,6 +447,8 @@ function renderEmailShell(params: {
     : null;
 
   const checklist = buildRuleBasedChecklist(snapshot);
+  const attainmentMetrics = buildAttainmentMetrics(snapshot);
+  const copySnippets = buildActionableCopySnippets(snapshot);
   const affiliateOffer = getConfiguredAffiliateOffer('blog_bottom');
 
   const searchVolText = report.searchVolume && report.searchVolume.totalQcCnt > 0
@@ -416,6 +512,46 @@ function renderEmailShell(params: {
         `<li style="margin-bottom:8px; line-height:1.65; color:#1e293b; word-break:keep-all;">${escapeHtml(line)}</li>`
     )
     .join('');
+
+  const attainmentHtml = attainmentMetrics.length > 0
+    ? `
+      <h2 style="margin:22px 0 10px 0; font-size:15px; font-weight:800; color:#0f172a;">2. 5위 진입 기준 대비 달성률 요약</h2>
+      <div style="padding:14px 16px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px;">
+        ${attainmentMetrics
+          .map(
+            (m) => `
+            <div style="margin-bottom:12px;">
+              <div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:5px; line-height:1.4;">
+                <span style="font-weight:700; color:#1e293b;">${escapeHtml(m.label)}</span>
+                <span style="font-weight:800; color:${m.isExceeded ? '#059669' : '#2563eb'};">${escapeHtml(m.detail)} · ${escapeHtml(m.percentText)}</span>
+              </div>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#e2e8f0" style="width:100%; background:#e2e8f0; border-radius:999px; height:8px; border-collapse:collapse;">
+                <tr>
+                  <td width="${m.barWidth}%" bgcolor="${m.isExceeded ? '#059669' : '#2563eb'}" style="width:${m.barWidth}%; background:${m.isExceeded ? '#059669' : '#2563eb'}; height:8px; border-radius:999px; font-size:1px; line-height:1px;">&nbsp;</td>
+                  <td style="font-size:1px; line-height:1px;">&nbsp;</td>
+                </tr>
+              </table>
+            </div>
+          `
+          )
+          .join('')}
+      </div>
+    `
+    : '';
+
+  const copySnippetsHtml = `
+    <div style="margin-top:20px; padding:16px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px;">
+      <div style="font-size:13.5px; font-weight:800; color:#0f172a; margin-bottom:10px;">바로 복사해 쓰는 매장 실행 문구 2종</div>
+      <div style="font-size:12px; font-weight:700; color:#475569; margin-bottom:4px;">① 테이블·카운터 영수증 리뷰 요청 멘트</div>
+      <div style="background:#ffffff; border:1px dashed #cbd5e1; border-radius:8px; padding:10px 12px; font-size:12.5px; color:#1e293b; line-height:1.6; margin-bottom:12px; word-break:keep-all;">
+        ${escapeHtml(copySnippets.reviewPrompt)}
+      </div>
+      <div style="font-size:12px; font-weight:700; color:#475569; margin-bottom:4px;">② 모바일 첫 3줄 플레이스 소개글 도입부 초안</div>
+      <div style="background:#ffffff; border:1px dashed #cbd5e1; border-radius:8px; padding:10px 12px; font-size:12.5px; color:#1e293b; line-height:1.6; word-break:keep-all;">
+        ${escapeHtml(copySnippets.introHook)}
+      </div>
+    </div>
+  `;
 
   const affiliateHtml = affiliateOffer
     ? `
@@ -496,10 +632,14 @@ function renderEmailShell(params: {
           </table>
         </div>
 
-        <h2 style="margin:22px 0 10px 0; font-size:15px; font-weight:800; color:#0f172a;">2. 우선 점검 체크리스트</h2>
+        ${attainmentHtml}
+
+        <h2 style="margin:22px 0 10px 0; font-size:15px; font-weight:800; color:#0f172a;">${attainmentMetrics.length > 0 ? '3' : '2'}. 우선 점검 체크리스트</h2>
         <ul style="margin:0; padding-left:18px; font-size:13.5px;">
           ${checklistHtml}
         </ul>
+
+        ${copySnippetsHtml}
 
         <div style="margin-top:22px; padding:16px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px;">
           <div style="font-size:13.5px; font-weight:800; color:#1e3a8a; margin-bottom:10px;">PostSync 무료 플레이스 관리 도구 (회원가입 없음)</div>
@@ -558,11 +698,22 @@ function renderEmailShell(params: {
     '',
     '1. 상위 1~5위 실측 비교',
     ...top5TextLines,
+    ...(attainmentMetrics.length > 0
+      ? [
+          '',
+          '2. 5위 진입 기준 대비 달성률 요약',
+          ...attainmentMetrics.map((m) => `- ${m.label}: ${m.detail} (${m.percentText})`),
+        ]
+      : []),
     '',
-    '2. 우선 점검 체크리스트',
+    `${attainmentMetrics.length > 0 ? '3' : '2'}. 우선 점검 체크리스트`,
     ...checklist.map((c, idx) => `${idx + 1}) ${c}`),
     '',
-    '3. PostSync 무료 도구 (회원가입 없음)',
+    `${attainmentMetrics.length > 0 ? '4' : '3'}. 바로 복사해 쓰는 매장 실행 문구 2종`,
+    `- 영수증 리뷰 요청 멘트: ${copySnippets.reviewPrompt}`,
+    `- 모바일 첫 3줄 소개글 초안: ${copySnippets.introHook}`,
+    '',
+    `${attainmentMetrics.length > 0 ? '5' : '4'}. PostSync 무료 도구 (회원가입 없음)`,
     `- 실시간 순위 확인: ${recheckUrl}`,
     `- 영수증 리뷰 QR 안내판 인쇄: ${siteUrl}/utm`,
     `- 소개글 금칙어·글자수 검사: ${siteUrl}/adcheck`,

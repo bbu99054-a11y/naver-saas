@@ -76,7 +76,7 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Pretendard Variable', 'Pretendard', sans-serif; }
-    body { background-color: #f8fafc; color: var(--slate-900); line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+    body { background-color: #f8fafc; color: var(--slate-900); line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: hidden; word-break: keep-all; overflow-wrap: break-word; }
 
     /* Ad Container (Bottom) */
     .ad-slot-bottom {
@@ -1476,6 +1476,8 @@
     const backdrop = document.getElementById('backdrop');
     const charCountEl = document.getElementById('charCount');
     const wordCountEl = document.getElementById('wordCount');
+    const chipFirst3LinesEl = document.getElementById('chipFirst3Lines');
+    const chipStuffingEl = document.getElementById('chipStuffing');
     const violationCountEl = document.getElementById('violationCount');
     const riskBadge = document.getElementById('riskBadge');
     const riskBar = document.getElementById('riskBar');
@@ -1567,8 +1569,61 @@
       const rawText = editor.value;
 
       // Stats
-      charCountEl.textContent = rawText.length;
-      wordCountEl.textContent = rawText.trim() ? rawText.trim().split(/\s+/).length : 0;
+      if (charCountEl) {
+        charCountEl.textContent = rawText.length;
+      }
+      if (wordCountEl) {
+        wordCountEl.textContent = rawText.trim() ? rawText.trim().split(/\s+/).length : 0;
+      }
+
+      if (chipFirst3LinesEl) {
+        if (!rawText.trim()) {
+          chipFirst3LinesEl.textContent = '모바일 첫 3줄: ⚪ 대기';
+          chipFirst3LinesEl.style.color = '';
+        } else {
+          const first3Lines = rawText.split(/\r?\n/).filter(l => l.trim().length > 0).slice(0, 3).join(' ').trim();
+          const first3Len = first3Lines.length || Math.min(rawText.trim().length, 120);
+          if (first3Len < 50) {
+            chipFirst3LinesEl.textContent = `모바일 첫 3줄: 🟡 보강 권장 (${first3Len}자)`;
+            chipFirst3LinesEl.style.color = '#b45309';
+          } else if (first3Len <= 150) {
+            chipFirst3LinesEl.textContent = `모바일 첫 3줄: 🟢 적정 (${first3Len}자)`;
+            chipFirst3LinesEl.style.color = '#047857';
+          } else {
+            chipFirst3LinesEl.textContent = `모바일 첫 3줄: 🟡 핵심 앞배치 권장 (${first3Len}자)`;
+            chipFirst3LinesEl.style.color = '#b45309';
+          }
+        }
+      }
+
+      if (chipStuffingEl) {
+        if (!rawText.trim()) {
+          chipStuffingEl.textContent = '키워드 반복: 🟢 정상';
+          chipStuffingEl.style.color = '';
+        } else {
+          const tokens = rawText.toLowerCase().match(/[가-힣a-z]{2,}/g) || [];
+          const freq = {};
+          let maxToken = '';
+          let maxCount = 0;
+          for (const t of tokens) {
+            freq[t] = (freq[t] || 0) + 1;
+            if (freq[t] > maxCount) {
+              maxCount = freq[t];
+              maxToken = t;
+            }
+          }
+          if (maxCount >= 5) {
+            chipStuffingEl.textContent = `키워드 반복: 🔴 주의 ("${maxToken}" ${maxCount}회)`;
+            chipStuffingEl.style.color = '#b91c1c';
+          } else if (maxCount === 4) {
+            chipStuffingEl.textContent = `키워드 반복: 🟡 확인 ("${maxToken}" 4회)`;
+            chipStuffingEl.style.color = '#b45309';
+          } else {
+            chipStuffingEl.textContent = '키워드 반복: 🟢 정상';
+            chipStuffingEl.style.color = '#047857';
+          }
+        }
+      }
 
       if (!rawText.trim()) {
         backdrop.innerHTML = '';
@@ -1914,12 +1969,25 @@
         const targetBtn = document.querySelector(`.tab-btn[data-prof="${prof}"]`);
         if (targetBtn) targetBtn.click();
       }
+      let draftFromSession = '';
+      try {
+        draftFromSession = sessionStorage.getItem('postsync_adcheck_draft') || '';
+        if (draftFromSession) {
+          sessionStorage.removeItem('postsync_adcheck_draft');
+        }
+      } catch (e) {
+        draftFromSession = '';
+      }
+
       if (text) {
         editor.value = text;
         scanText();
+      } else if (draftFromSession) {
+        editor.value = draftFromSession;
+        scanText();
       } else if (store || kw) {
         const kwText = kw ? `${kw} 대표 매장 ` : '';
-        editor.value = `${store || '우리 매장'}에 오신 것을 환영합니다! ${kwText}저희 매장은 고객 한 분 한 분께 최상의 경험을 선사합니다.`;
+        editor.value = `${store || '우리 매장'}에 오신 것을 환영합니다! ${kwText}저희 매장은 고객 한 분 한 분께 정직한 서비스와 경험을 선사합니다.`;
         scanText();
       }
     });

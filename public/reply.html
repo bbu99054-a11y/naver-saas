@@ -974,6 +974,7 @@
       const titleEl = document.getElementById('resultHeaderTitle');
 
       container.innerHTML = '';
+      window.__replyCopyStore = [];
 
       if (mode === 'intro') {
         titleEl.textContent = '스마트플레이스 [상세설명 2,000자 규격] 맞춤 원고가 완성되었습니다!';
@@ -982,6 +983,7 @@
         const fullText = data.fullDescription || '';
         const oneLine = data.oneLineIntro || '';
         const recKws = Array.isArray(data.recommendedKeywords) ? data.recommendedKeywords : [];
+        const copyIdx = window.__replyCopyStore.push(fullText) - 1;
 
         const card = document.createElement('div');
         card.className = 'reply-card';
@@ -999,20 +1001,24 @@
           <div class="reply-type-badge">✍️ 플레이스 상세설명 본문 (첫 3줄 키워드 후킹 + 구조화 원고)</div>
           <div class="reply-text">${escapeHtml(fullText)}</div>
           <div class="reply-card-footer" style="flex-wrap:wrap; gap:8px;">
-            <span class="char-count" style="font-weight:800; color:#059669;">총 ${fullText.length.toLocaleString()}자 (플레이스 상세설명 최적 분량)</span>
+            <span class="char-count" style="font-weight:800; color:#059669;">총 ${fullText.length.toLocaleString()}자 (플레이스 상세설명 권장 분량)</span>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button type="button" class="btn-copy" onclick="copyCardText(this, \`${escapeJsString(fullText)}\`)">
+              <button type="button" class="btn-copy" onclick="copyStoredText(this, ${copyIdx})">
                 <i class="fa-regular fa-copy"></i> 소개글 전체 복사하기
               </button>
-              <a href="/adcheck?prof=restaurant&store=${encodeURIComponent(storeVal)}&kw=${encodeURIComponent(kwVal)}" class="btn-copy" style="background:#f5f3ff; color:#6d28d9; border-color:#ddd6fe; text-decoration:none;">
+              <button type="button" class="btn-copy" onclick="openAdcheckWithDraft(${copyIdx}, '${escapeJsAttr(storeVal)}', '${escapeJsAttr(kwVal)}')" style="background:#f5f3ff; color:#6d28d9; border-color:#ddd6fe;">
                 <i class="fa-solid fa-scale-balanced"></i> 금칙어 스캐너로 검수하기
-              </a>
+              </button>
             </div>
           </div>
         `;
         container.appendChild(card);
       } else if (mode === 'news') {
         titleEl.textContent = '스마트플레이스 [새소식] 등록용 초안이 완성되었습니다!';
+        const storeVal = document.getElementById('storeName').value.trim();
+        const kwVal = document.getElementById('keyword').value.trim();
+        const combinedNews = (data.title ? data.title + '\n\n' : '') + (data.content || '');
+        const copyIdx = window.__replyCopyStore.push(combinedNews) - 1;
         const card = document.createElement('div');
         card.className = 'reply-card';
         card.innerHTML = `
@@ -1025,11 +1031,16 @@
               ${data.hashtags.map(t => '#' + escapeHtml(t)).join(' ')}
             </div>
           ` : ''}
-          <div class="reply-card-footer">
+          <div class="reply-card-footer" style="flex-wrap:wrap; gap:8px;">
             <span class="char-count">본문 ${data.content ? data.content.length : 0}자</span>
-            <button type="button" class="btn-copy" onclick="copyCardText(this, \`${escapeJsString((data.title ? data.title + '\n\n' : '') + (data.content || ''))}\`)">
-              <i class="fa-regular fa-copy"></i> 전체 복사하기
-            </button>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn-copy" onclick="copyStoredText(this, ${copyIdx})">
+                <i class="fa-regular fa-copy"></i> 전체 복사하기
+              </button>
+              <button type="button" class="btn-copy" onclick="openAdcheckWithDraft(${copyIdx}, '${escapeJsAttr(storeVal)}', '${escapeJsAttr(kwVal)}')" style="background:#f5f3ff; color:#6d28d9; border-color:#ddd6fe;">
+                <i class="fa-solid fa-scale-balanced"></i> 금칙어 스캐너로 검수하기
+              </button>
+            </div>
           </div>
         `;
         container.appendChild(card);
@@ -1037,14 +1048,16 @@
         titleEl.textContent = '3가지 스타일의 맞춤 답글이 완성되었습니다!';
         const replies = Array.isArray(data) ? data : [];
         replies.forEach((r, idx) => {
+          const replyText = r.text || '';
+          const copyIdx = window.__replyCopyStore.push(replyText) - 1;
           const card = document.createElement('div');
           card.className = 'reply-card';
           card.innerHTML = `
             <div class="reply-type-badge">${escapeHtml(r.type || `스타일 ${idx+1}`)}</div>
-            <div class="reply-text">${escapeHtml(r.text || '')}</div>
+            <div class="reply-text">${escapeHtml(replyText)}</div>
             <div class="reply-card-footer">
-              <span class="char-count">${r.text ? r.text.length : 0}자</span>
-              <button type="button" class="btn-copy" onclick="copyCardText(this, \`${escapeJsString(r.text || '')}\`)">
+              <span class="char-count">${replyText.length}자</span>
+              <button type="button" class="btn-copy" onclick="copyStoredText(this, ${copyIdx})">
                 <i class="fa-regular fa-copy"></i> 이 답글 복사하기
               </button>
             </div>
@@ -1055,6 +1068,34 @@
 
       section.style.display = 'block';
       section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function copyStoredText(btn, idx) {
+      const text = (window.__replyCopyStore && window.__replyCopyStore[idx]) || '';
+      if (!text) {
+        showToast('복사할 내용이 없습니다.');
+        return;
+      }
+      copyCardText(btn, text);
+    }
+
+    function openAdcheckWithDraft(idx, storeVal, kwVal) {
+      const text = (window.__replyCopyStore && window.__replyCopyStore[idx]) || '';
+      try {
+        if (text) {
+          sessionStorage.setItem('postsync_adcheck_draft', text);
+        }
+      } catch (e) {}
+      const params = new URLSearchParams({
+        prof: 'restaurant',
+        store: storeVal || '',
+        kw: kwVal || '',
+      });
+      window.location.href = `/adcheck?${params.toString()}`;
+    }
+
+    function escapeJsAttr(str) {
+      return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
     }
 
     function copyCardText(btn, text) {
