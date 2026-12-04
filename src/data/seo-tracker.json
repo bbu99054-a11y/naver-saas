@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "updatedAt": "2026-11-24T11:30:00+09:00",
+  "updatedAt": "2026-12-04T00:08:02.403Z",
   "policy": {
     "cooldownDays": 14,
     "rejectSnoozeDays": 7,
@@ -14,11 +14,27 @@
   },
   "snoozedActions": [
     {
-      "caseCode": "CASE_8",
-      "targetPath": "/utm",
-      "triggerQuery": "네이버:/utm",
-      "rejectedAt": "2026-11-19",
-      "snoozeUntil": "2026-11-26",
+      "caseCode": "CASE_7",
+      "targetPath": "/blog/place-rank-drop-causes-and-fix",
+      "triggerQuery": "플레이스 순위 하락",
+      "rejectedAt": "2026-11-26",
+      "snoozeUntil": "2026-12-03",
+      "reason": "텔레그램 결재 보류"
+    },
+    {
+      "caseCode": "CASE_6",
+      "targetPath": "/place/clinic",
+      "triggerQuery": "병원 네이버 플레이스 순위 진단",
+      "rejectedAt": "2026-11-27",
+      "snoozeUntil": "2026-12-04",
+      "reason": "텔레그램 결재 보류"
+    },
+    {
+      "caseCode": "CASE_1",
+      "targetPath": "/blog/[new-slug]",
+      "triggerQuery": "순위체크기",
+      "rejectedAt": "2026-11-29",
+      "snoozeUntil": "2026-12-06",
       "reason": "텔레그램 결재 보류"
     }
   ],
@@ -145,7 +161,7 @@
       "id": "p03",
       "slug": "place-rank-drop-causes-and-fix",
       "url": "https://www.postsyncapp.com/blog/place-rank-drop-causes-and-fix",
-      "title": "플레이스 순위가 갑자기 3페이지 밖으로 떨어졌을 때 즉시 살려내는 3단계 복구법",
+      "title": "플레이스 순위 하락 원인 4가지 · 3페이지 밖 추락 48시간 복구법 (2026)",
       "sourceFile": "src/lib/pSeoPlacePosts.ts",
       "type": "pseo",
       "primaryKeyword": "플레이스 순위 하락 복구",
@@ -154,8 +170,14 @@
         "스마트플레이스 어뷰징 페널티 복구"
       ],
       "publishedAt": "2026-09-26",
-      "lastModifiedAt": "2026-09-26",
-      "history": []
+      "lastModifiedAt": "2026-12-04",
+      "history": [
+        {
+          "date": "2026-12-04",
+          "caseCode": "CASE_7",
+          "summary": "CASE_7 대응: '플레이스 순위 하락' 키워드 제목·요약·도입부 전진 배치, 원인별 비교표 H2 신설, /place·/utm·/reply·/adcheck 및 관련 칼럼·툴 내부 링크 집중 보강"
+        }
+      ]
     },
     {
       "id": "p05",

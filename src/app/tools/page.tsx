@@ -306,9 +306,9 @@ export default function ToolsHubPage() {
               href="/blog/place-rank-drop-causes-and-fix"
               className="p-4 rounded-2xl bg-slate-50 hover:bg-rose-50/50 border border-slate-200 hover:border-rose-300 transition-colors group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
             >
-              <div className="text-[11px] font-extrabold text-rose-600 mb-1.5">순위 급락 처방</div>
+              <div className="text-[11px] font-extrabold text-rose-600 mb-1.5">순위 하락 처방</div>
               <h4 className="text-sm font-bold text-slate-900 group-hover:text-rose-600 transition-colors leading-snug mb-1.5">
-                플레이스 순위 급락 원인과 48시간 내 복구법
+                플레이스 순위 하락 원인과 48시간 내 복구법
               </h4>
               <p className="text-xs text-slate-500 line-clamp-2">
                 최신성 결여, 가짜 영수증 페널티, 자가 검색 감점 원인과 긴급 복구
