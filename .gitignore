@@ -55,6 +55,9 @@ blog_images/
 postsync-api-*.json
 service-account*.json
 
-# Daily SEO raw snapshots & transient approval state
+# Daily SEO raw snapshots & transient approval/ops state
 src/data/seo-snapshots/
 src/data/pending-seo-action.json
+src/data/ops-state.json
+src/data/ops-health-latest.json
+src/data/last-ops-message.txt

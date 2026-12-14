@@ -23,7 +23,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## 제2조. 절대 금지 (위반 시 즉시 중단)
 1. **시크릿 노출 금지:** API 키·DB 접속 문자열·토큰을 코드에 하드코딩하거나 `NEXT_PUBLIC_` 환경변수에 포함하지 않습니다. 모든 시크릿은 `.env.local`로만 관리합니다.
-2. **무단 Git 푸시 금지:** 대표님이 명시적으로 푸시를 지시하거나 텔레그램 푸시 결재 승인이 완료된 경우에만 `git push`를 실행합니다.
+2. **무단 Git 푸시 금지:** `main` 브랜치 직접 푸시는 대표님이 명시적으로 푸시를 지시하거나 텔레그램 푸시 결재 승인이 완료된 경우에만 실행합니다. 단, 주 2회 무인 운영 스케줄에서 `npm run build` 0에러를 통과한 저위험 SEO/콘텐츠 개선에 한해 [scripts/create_ops_pr.js](file:///c:/workspace/postsync/scripts/create_ops_pr.js)를 통한 `auto/YYYY-MM-DD-*` 전용 브랜치 푸시 및 GitHub PR 생성만 허용합니다.
 3. **정밀 최소 수정:** 정상 동작 코드를 임의로 전면 재작성하지 않고 필요한 영역만 수정하며, 사전 설명·승인 없이 신규 패키지를 설치하지 않습니다.
 4. **에러 은폐 · 게으른 코드 금지:** `any` 날림 처리, 주석 처리, 기능 삭제, `// TODO`·껍데기 모킹을 금지합니다.
 

@@ -1,0 +1,32 @@
+name: Post-Merge IndexNow Ping
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'public/*.html'
+      - 'src/lib/pSeoPlacePosts.ts'
+      - 'src/lib/blogData.ts'
+      - 'src/lib/industryPlaceData.ts'
+      - 'src/app/**/page.tsx'
+  workflow_dispatch:
+
+jobs:
+  ping-indexnow:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Wait for Vercel production propagation
+        if: github.event_name == 'push'
+        run: sleep 60
+
+      - name: Ping Naver & Bing IndexNow
+        run: node scripts/ping_indexnow.js
