@@ -27,6 +27,8 @@ initRuntime(ROOT_DIR);
 const HEALTH_PATH = path.resolve(ROOT_DIR, "src/data/ops-health-latest.json");
 const NAVER_PATH = path.resolve(ROOT_DIR, "src/data/naver-latest.json");
 const PENDING_ACTION_PATH = path.resolve(ROOT_DIR, "src/data/pending-seo-action.json");
+const BACKLINKS_PATH = path.resolve(ROOT_DIR, "src/data/backlinks.json");
+const MONETIZATION_PATH = path.resolve(ROOT_DIR, "src/data/monetization-roadmap.json");
 const OPS_STATE_PATH = path.resolve(ROOT_DIR, "src/data/ops-state.json");
 const LAST_MSG_PATH = path.resolve(ROOT_DIR, "src/data/last-ops-message.txt");
 
@@ -238,7 +240,71 @@ function buildNaverSection(naver, todayYmd) {
   return `• 네이버(30일): 노출 <b>${escapeHtml(impressions)}</b> · 클릭 <b>${clicks}건</b> (CTR ${ctr}%)${staleTag}`;
 }
 
-function updateOpsState(summaryPayload) {
+function evaluateMonetizationStatus(roadmap, ga4, health) {
+  if (!roadmap) return null;
+  const phaseKey = roadmap.currentPhase || "PHASE_1_TRAFFIC_AND_LEAD_SCALING";
+  const phaseDef = roadmap.phaseDefinitions?.[phaseKey] || {};
+  const label = phaseDef.label || phaseKey;
+  const waitlistTotal = health?.dbMetrics?.ok ? Number(health.dbMetrics.leads.waitlist9900Total || 0) : 0;
+  const activeSubs = health?.dbMetrics?.ok ? Number(health.dbMetrics.subscriptions.activeCount || 0) : 0;
+  const weeklyUsers = ga4?.ok ? Number(ga4.usersCur || 0) : 0;
+
+  if (phaseKey === "PHASE_1_TRAFFIC_AND_LEAD_SCALING") {
+    const t = phaseDef.advanceToPhase2Triggers || {
+      waitlist9900TotalGte: 15,
+      activeWeeklySubsGte: 25,
+      weeklyUsersGte: 500,
+    };
+    const reached = [];
+    if (waitlistTotal >= t.waitlist9900TotalGte) reached.push(`9,900원 대기 ${waitlistTotal}/${t.waitlist9900TotalGte}`);
+    if (activeSubs >= t.activeWeeklySubsGte) reached.push(`주간구독 ${activeSubs}/${t.activeWeeklySubsGte}`);
+    if (weeklyUsers >= t.weeklyUsersGte) reached.push(`주간방문 ${weeklyUsers}/${t.weeklyUsersGte}`);
+
+    return {
+      phaseKey,
+      label,
+      triggerReached: reached.length > 0,
+      reachedReasons: reached,
+      progressLine: `방문 <b>${weeklyUsers}/${t.weeklyUsersGte}</b> · 9,900원 대기 <b>${waitlistTotal}/${t.waitlist9900TotalGte}</b> · 주간구독 <b>${activeSubs}/${t.activeWeeklySubsGte}</b>`,
+    };
+  }
+
+  return {
+    phaseKey,
+    label,
+    triggerReached: false,
+    reachedReasons: [],
+    progressLine: phaseDef.billingPath || "운영 중",
+  };
+}
+
+function evaluateBacklinkProgress(backlinks, prevOpsState, todayYmd) {
+  if (!backlinks || !Array.isArray(backlinks.items)) return null;
+  const items = backlinks.items;
+  const total = items.length;
+  const completed = items.filter((it) => it.status === "done").length;
+  const skipped = items.filter((it) => it.status === "skipped").length;
+  const todoItems = items.filter((it) => it.status === "todo");
+  const targetGoal = Number(backlinks.summary?.targetGoal || 8);
+
+  const lastSuggestedAt = prevOpsState?.lastBacklinkSuggestedAt || backlinks.policy?.lastSuggestedAt || null;
+  const daysSinceSuggest = lastSuggestedAt ? daysBetweenYmd(lastSuggestedAt, todayYmd) : Infinity;
+  const shouldSuggest =
+    completed < targetGoal &&
+    todoItems.length > 0 &&
+    (!Number.isFinite(daysSinceSuggest) || daysSinceSuggest >= 14);
+
+  return {
+    total,
+    completed,
+    skipped,
+    remaining: todoItems.length,
+    targetGoal,
+    nextItem: shouldSuggest ? todoItems[0] : null,
+  };
+}
+
+function updateOpsState(summaryPayload, extraMeta = {}) {
   const prev = readJsonSafe(OPS_STATE_PATH) || {
     project: "postsyncapp.com",
     schedule: "Mon/Thu 09:00 Asia/Seoul",
@@ -255,6 +321,8 @@ function updateOpsState(summaryPayload) {
     lastRunDateKst: summaryPayload.date,
     latestMetrics: summaryPayload.metrics,
     lastPrUrl: summaryPayload.prUrl || prev.lastPrUrl || null,
+    lastBacklinkSuggestedAt:
+      extraMeta.backlinkSuggestedDate || prev.lastBacklinkSuggestedAt || null,
     history: nextHistory,
   };
 
@@ -284,7 +352,12 @@ async function main() {
   const health = readJsonSafe(HEALTH_PATH);
   const naver = readJsonSafe(NAVER_PATH);
   const pending = readJsonSafe(PENDING_ACTION_PATH);
+  const backlinks = readJsonSafe(BACKLINKS_PATH);
+  const roadmap = readJsonSafe(MONETIZATION_PATH);
+  const prevOpsState = readJsonSafe(OPS_STATE_PATH);
   const { ga4, gsc } = await fetchWeeklyGa4AndGsc();
+  const monetizationStatus = evaluateMonetizationStatus(roadmap, ga4, health);
+  const backlinkStatus = evaluateBacklinkProgress(backlinks, prevOpsState, todayYmd);
 
   // 긴급 경고 수집
   const alerts = [];
@@ -336,9 +409,9 @@ async function main() {
   }
   lines.push(buildNaverSection(naver, todayYmd));
 
-  // 2. 월 9,900원 대기 신청 · 주간 이메일 구독 현황 (Supabase 실집계)
+  // 2. 월 9,900원 대기 신청 · 주간 이메일 구독 · 수익화 단계 (Supabase 실집계)
   lines.push("");
-  lines.push(`2️⃣ <b>월 9,900원 신청 · 주간 이메일 구독 (DB 실집계)</b>`);
+  lines.push(`2️⃣ <b>수익화 진행 · 리드/구독 현황 (DB 실집계)</b>`);
   if (health?.dbMetrics?.ok) {
     const ld = health.dbMetrics.leads;
     const sb = health.dbMetrics.subscriptions;
@@ -351,6 +424,24 @@ async function main() {
     );
   } else {
     lines.push(`• DB 집계 미수집 (${escapeHtml(health?.dbMetrics?.error || "헬스체크 미실행")})`);
+  }
+  if (monetizationStatus) {
+    lines.push(`• 수익화 단계: <b>${escapeHtml(monetizationStatus.label)}</b> (${monetizationStatus.progressLine})`);
+    if (monetizationStatus.triggerReached) {
+      lines.push(
+        `🚀 <b>[유료화 트리거 도달]</b> ${escapeHtml(monetizationStatus.reachedReasons.join(", "))} ➔ 가입비 0원 결제 링크(분기 24,900원 + 1회성 29,000원 PDF) 오픈 결재 가능!`
+      );
+    }
+  }
+  if (backlinkStatus) {
+    lines.push(
+      `• 백링크 DB: 완료 <b>${backlinkStatus.completed}/${backlinkStatus.total}건</b> (목표 ${backlinkStatus.targetGoal}건)`
+    );
+    if (backlinkStatus.nextItem) {
+      lines.push(
+        `  ↳ 2주 추천 1건: <code>${escapeHtml(backlinkStatus.nextItem.id)}</code> ${escapeHtml(backlinkStatus.nextItem.name)} (등록 후 채팅에 "${escapeHtml(backlinkStatus.nextItem.id)} 올렸어" 입력 시 DB 자동 반영)`
+      );
+    }
   }
 
   // 3. 사이트 생존 헬스체크
@@ -422,25 +513,32 @@ async function main() {
   fs.mkdirSync(path.dirname(LAST_MSG_PATH), { recursive: true });
   fs.writeFileSync(LAST_MSG_PATH, messageHtml, "utf8");
 
-  updateOpsState({
-    date: todayYmd,
-    sentAt: new Date().toISOString(),
-    dryRun,
-    overallOk: alerts.length === 0,
-    alertCount: alerts.length,
-    caseCode: sel?.caseCode || "CASE_0",
-    targetPath: sel?.targetPath || null,
-    prUrl: prUrl || openAutoPrs[0]?.url || null,
-    metrics: {
-      ga4Users7d: ga4.usersCur,
-      ga4Views7d: ga4.viewsCur,
-      gscImpressions7d: gsc.impressionsCur,
-      gscClicks7d: gsc.clicksCur,
-      waitlist9900Total: health?.dbMetrics?.ok ? health.dbMetrics.leads.waitlist9900Total : null,
-      waitlist9900Last7d: health?.dbMetrics?.ok ? health.dbMetrics.leads.waitlist9900Last7d : null,
-      activeWeeklySubs: health?.dbMetrics?.ok ? health.dbMetrics.subscriptions.activeCount : null,
+  updateOpsState(
+    {
+      date: todayYmd,
+      sentAt: new Date().toISOString(),
+      dryRun,
+      overallOk: alerts.length === 0,
+      alertCount: alerts.length,
+      caseCode: sel?.caseCode || "CASE_0",
+      targetPath: sel?.targetPath || null,
+      prUrl: prUrl || openAutoPrs[0]?.url || null,
+      metrics: {
+        ga4Users7d: ga4.usersCur,
+        ga4Views7d: ga4.viewsCur,
+        gscImpressions7d: gsc.impressionsCur,
+        gscClicks7d: gsc.clicksCur,
+        waitlist9900Total: health?.dbMetrics?.ok ? health.dbMetrics.leads.waitlist9900Total : null,
+        waitlist9900Last7d: health?.dbMetrics?.ok ? health.dbMetrics.leads.waitlist9900Last7d : null,
+        activeWeeklySubs: health?.dbMetrics?.ok ? health.dbMetrics.subscriptions.activeCount : null,
+        backlinksCompleted: backlinkStatus ? backlinkStatus.completed : null,
+        monetizationPhase: monetizationStatus ? monetizationStatus.phaseKey : null,
+      },
     },
-  });
+    {
+      backlinkSuggestedDate: !dryRun && backlinkStatus?.nextItem ? todayYmd : null,
+    }
+  );
 
   if (dryRun) {
     console.log("[DRY-RUN] 텔레그램 발송 생략. 생성된 메시지:");

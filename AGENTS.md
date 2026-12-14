@@ -58,3 +58,11 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## 제6조. 작업별 온디맨드 참조 가이드
 * **블로그 · 칼럼 · SEO/GEO 콘텐츠 집필 및 수정:** 반드시 [docs/SEO_GEO_AEO_CONTENT_WRITING_GUIDE_2026.md](file:///c:/workspace/postsync/docs/SEO_GEO_AEO_CONTENT_WRITING_GUIDE_2026.md)를 먼저 읽고 분량(1,800~2,600자 / 심층 2,800~4,000자) · 두괄식 · 목적별 문체 분리 · AI 흔적 제거 · 내부툴 CTA · JSON-LD 기준을 따릅니다.
 * **프론트엔드 CSS 조판 · UI 카피라이팅 · 접근성 작업:** 반드시 [.agent/UI_STYLE_GUIDE.md](file:///c:/workspace/postsync/.agent/UI_STYLE_GUIDE.md)를 먼저 읽고 `keep-all` · `text-wrap` · `38rem` 너비 · 단위 없는 행간 · 버튼/모달 `[닫기]` · 320px/200% 접근성 기준을 따릅니다.
+
+---
+
+## 제7조. 북극성 목표 (최고 수익화 자동화) · 백링크 영구 DB 운영 규칙
+* **최우선 사업 목표:** 애드센스는 중단 상태이며, 모든 SEO · 퍼널 · 상품 판단은 **1인 무인 운영 기준 최고 순수익(트래픽 성장 ➔ 저CS · 고수익 유료화 자동화)**을 기준으로 내립니다. 현재 단계 · 결제 정책(초기 PG 가입비 30만 원 선지출 금지 · 가입비 0원 검증 후 포트원 제휴 면제 PG 전환) · 상품 라인업(A/B/C/D)은 [src/data/monetization-roadmap.json](file:///c:/workspace/postsync/src/data/monetization-roadmap.json)을 진실 원천(SSOT)으로 참조합니다.
+* **백링크 영구 DB ([src/data/backlinks.json](file:///c:/workspace/postsync/src/data/backlinks.json)) 즉시 갱신 규칙:**
+  * 대표님이 채팅에서 백링크 게시 완료를 보고하면(예: `"BL-01 올렸어"`, `"네이버 블로그 · 아이보스 등록했어 https://..."`) **즉시** 해당 항목의 `status: "done"`, `completedAt`(KST `YYYY-MM-DD`), `postedUrl`을 기록하고 `summary.completed` · `summary.remaining` · `updatedAt`을 재계산해 저장합니다.
+  * 백링크를 언급·제안하기 전 반드시 [src/data/backlinks.json](file:///c:/workspace/postsync/src/data/backlinks.json)을 먼저 읽어 정확한 진행률(`완료 X/12`)을 확인하며, 매 회차 반복 독촉하지 않습니다(2주 최대 1회 추천 · 목표 8건 달성 시 중단).

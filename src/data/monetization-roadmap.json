@@ -1,0 +1,105 @@
+{
+  "project": "postsyncapp.com",
+  "northStarGoal": "1인 무인 운영 기준 트래픽 극대화 + 최저 CS/최고 순수익 자동화",
+  "updatedAt": "2026-12-14",
+  "currentPhase": "PHASE_1_TRAFFIC_AND_LEAD_SCALING",
+  "businessProfile": {
+    "adsenseAbandoned": true,
+    "businessRegistration": true,
+    "ecommercePermit": false,
+    "pgJoined": false,
+    "pgUpfrontFeePolicy": "초기 가입비 30만 원 선지출 금지. 월 실매출 30만 원 이상 검증 전에는 가입비 0원 결제 수단만 사용.",
+    "complianceNote": "부가가치세법상 간이과세자이거나 직전 연도 통신판매 거래 50회 미만이면 통신판매업 신고 면제 요건에 해당(단, 외부 플랫폼·PG사 입점 정책에 따라 요구 시 정부24 온라인 신고 진행)."
+  },
+  "phaseDefinitions": {
+    "PHASE_1_TRAFFIC_AND_LEAD_SCALING": {
+      "label": "1단계 · 트래픽 & 리드 자동 적립",
+      "focus": [
+        "월·목 자동 SEO PR로 네이버 CTR(0.6% -> 1.5%+) 및 구글 60~70위권 핵심 키워드 상위권 진입",
+        "한국 특화 무료 백링크 12선 중 최소 8건 확보로 도메인 신뢰도 상승",
+        "9,900원 대기 신청(kakao_daily_alert_waitlist) ➔ 무료 주간 이메일 리포트 자동 연동으로 리드 이탈 차단"
+      ],
+      "advanceToPhase2Triggers": {
+        "waitlist9900TotalGte": 15,
+        "activeWeeklySubsGte": 25,
+        "weeklyUsersGte": 500
+      },
+      "triggerLogic": "위 3가지 조건 중 1개라도 달성 시 Phase 2 무개발 유료 검증 오픈을 텔레그램 결재 요청"
+    },
+    "PHASE_2_ZERO_UPFRONT_PAID_MVP": {
+      "label": "2단계 · 가입비 0원 유료 전환 검증",
+      "billingPath": "외부 결제 링크(라트피드 · 크티 등 가입비 0원) 또는 계좌이체 분기 선결제(24,900원/3개월) + Resend 이메일 자동 이행",
+      "focus": [
+        "상품 B(1회성 29,000원 AI 정밀 진단 PDF) + 상품 A(분기 24,900원 일간 이메일 브리핑) 동시 테스트",
+        "실제 결제 전환율과 객단가(ARPU) 측정"
+      ],
+      "advanceToPhase3Triggers": {
+        "monthlyPaidOrdersGte": 15,
+        "monthlyRevenueKrwGte": 300000
+      },
+      "triggerLogic": "월 실매출 30만 원 또는 월 15건 이상 유료 결제 검증 시 Phase 3 완전 자동 정기결제로 전환"
+    },
+    "PHASE_3_AUTOMATED_RECURRING_BILLING": {
+      "label": "3단계 · 완전 무인 정기결제 & B2B 확장",
+      "billingPath": "포트원(PortOne) 제휴 PG 가입비 면제 프로모션 ➔ 토스페이먼츠/이니시스 빌링키 정기결제 + 웹훅 자동 활성화/만료",
+      "focus": [
+        "상품 A(분기/연 구독) + 상품 C(대행사 멀티 매장 월 49,000~99,000원) 웹훅 기반 100% 무인화",
+        "결제 실패 자동 재시도 · 만료 알림 자동화"
+      ]
+    }
+  },
+  "productCatalog": [
+    {
+      "id": "PROD_A_DAILY_EMAIL_PRO",
+      "priority": 1,
+      "name": "AI 일간 순위 · 경쟁사 변동 이메일 브리핑 (Pro)",
+      "pricing": "분기 24,900원(월 8,300원 추천) / 연 79,000원 / 월 9,900원",
+      "target": "내 매장 순위 하락이 불안한 자영업 사장님 (카페 · 음식점 · 뷰티)",
+      "automationLevel": "95% (기존 weekly_place_report.yml 일간 복제 · 카카오 알림톡 대신 Resend 이메일 사용으로 심사/건당과금 0원)",
+      "status": "waitlist_validating"
+    },
+    {
+      "id": "PROD_B_ONE_TIME_AUDIT_PDF",
+      "priority": 2,
+      "name": "내 매장 vs 1~5위 정밀 비교 + AI 소개글 3종 · 30일 상위노출 실행 리포트",
+      "pricing": "1회성 29,000원 ~ 49,000원 (구독 해지 CS 0건)",
+      "target": "당장 무엇을 고쳐야 순위가 오를지 답지가 필요한 매장 사장님 · 병의원 · 전문직",
+      "automationLevel": "100% (/api/place/rank 1~20위 실측 + AI 맞춤 소개글/키워드/30일 액션플랜 자동 생성 후 이메일 발송)",
+      "status": "proposed_next_mvp"
+    },
+    {
+      "id": "PROD_C_AGENCY_MULTI_STORE",
+      "priority": 3,
+      "name": "마케팅 대행사 · 프랜차이즈 멀티 매장 일괄 추적 플랜 (Agency)",
+      "pricing": "월 49,000원(20개 키워드) / 월 99,000원(50개 키워드 + CSV/엑셀 리포트)",
+      "target": "아이보스 · 검색 유입 플레이스 마케팅 대행사 및 다점포 대표",
+      "automationLevel": "90% (기존 구독 엔진 키워드 상한 해제 + 주간/일간 요약 CSV 첨부)",
+      "status": "planned_phase_3"
+    },
+    {
+      "id": "PROD_D_AFFILIATE_CPA",
+      "priority": 4,
+      "name": "고단가 업종(병의원 · 변호사 · 세무사) 리드 CPA 및 매장 QR 거치대 제휴",
+      "pricing": "유효 상담 CPA 3~10만 원 / 쿠팡·네이버 매장 비품 제휴 수수료",
+      "target": "/adcheck · /utm · /place/clinic · /place/lawyer 유입 사용자",
+      "automationLevel": "95% (monetizationConfig.ts 제휴 슬롯 환경변수 활성화만으로 즉시 운영)",
+      "status": "optional_passive"
+    }
+  ],
+  "nextHighLeverageExperiments": [
+    {
+      "id": "EXP-01",
+      "title": "9,900원 대기 폼에 선택 이메일 입력 추가 ➔ 무료 주간 이메일 리포트 자동 연동",
+      "expectedImpact": "대기 신청 고객이 PostSync를 잊지 않고 매주 월요일 리포트를 받으며 유료 전환 대기 풀로 누적",
+      "requiresApproval": true,
+      "status": "queued"
+    },
+    {
+      "id": "EXP-02",
+      "title": "상품 B(29,000원 1회성 AI 정밀진단 PDF) 수요 검증 버튼 / 사전 결제 링크 테스트",
+      "expectedImpact": "월 9,900원 대비 3배 객단가 + 구독 해지 CS 0으로 초기 매출 30만 원 최단기 돌파",
+      "requiresApproval": true,
+      "status": "queued"
+    }
+  ]
+}
