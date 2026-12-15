@@ -5,8 +5,8 @@ import { INDUSTRY_PLACE_LIST } from '@/lib/industryPlaceData'
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = 'https://www.postsyncapp.com'
 
-  const coreLastModified = new Date('2026-11-24T00:00:00.000Z')
-  const toolLastModified = new Date('2026-11-24T00:00:00.000Z')
+  const coreLastModified = new Date('2026-12-15T00:00:00.000Z')
+  const toolLastModified = new Date('2026-12-15T00:00:00.000Z')
 
   const staticRoutes: MetadataRoute.Sitemap = [
     {

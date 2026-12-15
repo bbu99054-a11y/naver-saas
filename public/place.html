@@ -59,7 +59,7 @@
           "@id": "https://www.postsyncapp.com/#organization"
         },
         "datePublished": "2026-01-01",
-        "dateModified": "2026-11-13"
+        "dateModified": "2026-12-15"
       },
       {
         "@type": "WebApplication",
@@ -78,7 +78,7 @@
           "@id": "https://www.postsyncapp.com/#organization"
         },
         "datePublished": "2026-01-01",
-        "dateModified": "2026-11-13"
+        "dateModified": "2026-12-15"
       },
       {
         "@type": "Organization",
@@ -768,6 +768,31 @@
 
 
 
+    <!-- 🏢 업종별 10대 네이버 플레이스 상위노출 진단 기준 허브 (내부 크롤링 메쉬) -->
+    <section class="industry-mesh-section" aria-label="업종별 네이버 플레이스 상위노출 진단 기준">
+      <div class="industry-mesh-head">
+        <div class="industry-mesh-badge">
+          <i class="fa-solid fa-layer-group"></i> 업종별 실측 진단 기준 · 10대 핵심 업종
+        </div>
+        <h3 class="industry-mesh-title">업종별 네이버 플레이스 상위노출 체크리스트</h3>
+        <p class="industry-mesh-desc">
+          의료·전문직 심의 규정부터 음식점·카페 저장하기 비중까지, 업종별 상위 1~5위 진입 기준과 금지어 체크리스트를 바로 확인하세요.
+        </p>
+      </div>
+      <div class="industry-mesh-grid">
+        <a href="/place/clinic" class="industry-mesh-chip"><span>병·의원</span><i class="fa-solid fa-chevron-right"></i></a>
+        <a href="/place/dental" class="industry-mesh-chip"><span>치과</span><i class="fa-solid fa-chevron-right"></i></a>
+        <a href="/place/dermatology" class="industry-mesh-chip"><span>피부과 · 에스테틱</span><i class="fa-solid fa-chevron-right"></i></a>
+        <a href="/place/restaurant" class="industry-mesh-chip"><span>음식점 · 맛집</span><i class="fa-solid fa-chevron-right"></i></a>
+        <a href="/place/cafe" class="industry-mesh-chip"><span>카페 · 디저트</span><i class="fa-solid fa-chevron-right"></i></a>
+        <a href="/place/hair" class="industry-mesh-chip"><span>미용실 · 뷰티</span><i class="fa-solid fa-chevron-right"></i></a>
+        <a href="/place/pilates" class="industry-mesh-chip"><span>필라테스 · 피트니스</span><i class="fa-solid fa-chevron-right"></i></a>
+        <a href="/place/academy" class="industry-mesh-chip"><span>학원 · 교습소</span><i class="fa-solid fa-chevron-right"></i></a>
+        <a href="/place/lawyer" class="industry-mesh-chip"><span>변호사 · 법률</span><i class="fa-solid fa-chevron-right"></i></a>
+        <a href="/place/tax" class="industry-mesh-chip"><span>세무사 · 회계사</span><i class="fa-solid fa-chevron-right"></i></a>
+      </div>
+    </section>
+
     <!-- 🛠️ PostSync 플레이스 & 로컬 마케팅 무료 핵심 웹 유틸리티 4선 (Internal Mesh & Viral Share) -->
     <section class="ps-tools-mesh-section" style="margin-top: 36px; margin-bottom: 24px; padding: 26px 22px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 16px;">
       <!-- 헤더 & 바이럴 공유 툴바 -->
@@ -933,12 +958,36 @@
       };
 
       window.selectPlaceForDiagnosis = function(kw, target) {
-        window.trackPostSyncEvent?.('place_result_cta_click', {
-          cta_type: 'select_store_from_table',
+        window.trackPostSyncEvent?.('place_store_select', {
+          source: 'ranking_table',
           keyword: kw || '',
           has_target: Boolean(target)
         });
         window.quickFill(kw, target);
+      };
+
+      window.toggleTopInlineEmailForm = function(forceOpen) {
+        const panel = document.getElementById('topInlineEmailLeadPanel');
+        if (!panel) {
+          window.scrollToEmailReportLead();
+          return;
+        }
+        const isHidden = panel.style.display === 'none' || !panel.style.display;
+        const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : isHidden;
+        panel.style.display = shouldOpen ? 'block' : 'none';
+        if (shouldOpen) {
+          const kw = (window.currentPlaceData && window.currentPlaceData.query) || (inputKeyword && inputKeyword.value.trim()) || '';
+          const hasTarget = Boolean((window.currentPlaceData && (window.currentPlaceData.target || window.currentPlaceData.myPlace)) || (inputTarget && inputTarget.value.trim()));
+          window.trackPostSyncEvent?.('place_result_cta_click', {
+            cta_type: 'open_inline_email_form',
+            keyword: kw,
+            has_target: hasTarget
+          });
+          setTimeout(() => {
+            const topInput = document.getElementById('topReportEmailInput');
+            if (topInput) topInput.focus();
+          }, 120);
+        }
       };
 
       window.focusTargetStoreInput = function() {
@@ -1379,6 +1428,44 @@
             const top1ChipText = `1위(${escapeHtml(top1Name)}): 방문자 <b>${top1HasVisitor ? `${top1Visitor.toLocaleString()}개` : '미측정'}</b> · 블로그 <b>${top1HasBlog ? `${top1Blog.toLocaleString()}개` : '미측정'}</b>`;
             const top5ChipText = `Top 5 진입(5위): 방문자 <b>${rank5HasVisitor ? `${rank5Visitor.toLocaleString()}개` : '미측정'}</b> · 예약 연동 <b>${top5BookingCount}/${top5Slice.length}곳</b>`;
 
+            const buildTopInlineEmailPanelHtml = (defaultOpen) => `
+              <div class="rqb-inline-lead" id="topInlineEmailLeadPanel" style="display:${defaultOpen ? 'block' : 'none'};">
+                <div class="rqb-inline-head">
+                  <h3 class="rqb-inline-title">
+                    <i class="fa-solid fa-envelope-open-text" style="color:#2563eb;"></i>
+                    [무료] [${escapeHtml(data.query)}] 1~5위 비교 리포트 · 매주 월요일 순위 변동 메일 받기
+                  </h3>
+                  <button type="button" class="rqb-inline-close" onclick="window.toggleTopInlineEmailForm(false)">닫기</button>
+                </div>
+                <p class="rqb-inline-desc">
+                  가입 없이 이메일 1칸만 입력하면 현재 조회한 1~5위 비교 요약과 매주 월요일 순위 변동 리포트를 보내드립니다.
+                </p>
+                <div id="topEmailReportFormInner">
+                  <div class="elc-form-row">
+                    <input
+                      type="email"
+                      id="topReportEmailInput"
+                      class="elc-input"
+                      placeholder="owner@naver.com 형식으로 입력하세요"
+                      autocomplete="email"
+                    />
+                    <button
+                      type="button"
+                      id="btnSubmitTopEmailReport"
+                      class="elc-btn"
+                      onclick="window.submitEmailReportLead('top')"
+                    >
+                      <i class="fa-solid fa-paper-plane"></i> <span>무료 리포트 받기</span>
+                    </button>
+                  </div>
+                  <label class="elc-consent">
+                    <input type="checkbox" id="topReportEmailPrivacyAgree" style="width:15px; height:15px; margin-top:2px; accent-color:#2563eb; cursor:pointer; flex-shrink:0;" />
+                    <span>[필수] 무료 비교 리포트 및 주간 순위 요약 발송을 위한 이메일 수집·이용 동의 (<a href="/privacy" target="_blank" rel="noopener" style="color:#1d4ed8; text-decoration:underline;">전문 보기</a>)</span>
+                  </label>
+                </div>
+              </div>
+            `;
+
             if (hasTargetBar && hasMyPlaceBar) {
               const visitorDiffHint = (!visitorUnmeasured && top1VisitorGap > 0)
                 ? `1위 대비 방문자 리뷰 -${top1VisitorGap.toLocaleString()}개`
@@ -1392,10 +1479,8 @@
                   <div class="rqb-chip">${top5ChipText}</div>
                   ${volBadgeText ? `<div class="rqb-chip">${volBadgeText}</div>` : ''}
                 </div>
+                ${buildTopInlineEmailPanelHtml(true)}
                 <div class="rqb-actions">
-                  <button type="button" class="rqb-btn-primary" onclick="window.scrollToEmailReportLead()">
-                    <i class="fa-solid fa-envelope"></i> 무료 1~5위 비교 리포트 메일 받기
-                  </button>
                   <a href="#jevGapDashboardBox" class="rqb-btn-secondary">
                     <i class="fa-solid fa-scale-balanced"></i> 1위 대비 5대 항목 비교 보기 ↓
                   </a>
@@ -1411,10 +1496,8 @@
                   <div class="rqb-chip">${top5ChipText}</div>
                   ${volBadgeText ? `<div class="rqb-chip">${volBadgeText}</div>` : ''}
                 </div>
+                ${buildTopInlineEmailPanelHtml(true)}
                 <div class="rqb-actions">
-                  <button type="button" class="rqb-btn-primary" onclick="window.scrollToEmailReportLead()">
-                    <i class="fa-solid fa-envelope"></i> 무료 1~5위 비교 리포트 메일 받기
-                  </button>
                   <a href="#jevGapDashboardBox" class="rqb-btn-secondary">
                     <i class="fa-solid fa-chart-simple"></i> Top 1~5 기준 · 무료 도구 보기 ↓
                   </a>
@@ -1431,13 +1514,14 @@
                   ${volBadgeText ? `<div class="rqb-chip">${volBadgeText}</div>` : ''}
                 </div>
                 <div class="rqb-actions">
-                  <button type="button" class="rqb-btn-primary" onclick="window.scrollToEmailReportLead()">
+                  <button type="button" class="rqb-btn-primary" onclick="window.toggleTopInlineEmailForm(true)">
                     <i class="fa-solid fa-envelope"></i> 무료 1~5위 비교 리포트 메일 받기
                   </button>
                   <button type="button" class="rqb-btn-secondary" onclick="window.focusTargetStoreInput()">
                     <i class="fa-solid fa-store"></i> 내 상호명 직접 입력해 진단하기
                   </button>
                 </div>
+                ${buildTopInlineEmailPanelHtml(false)}
               `;
             }
             quickActionBar.style.display = 'block';
@@ -1651,9 +1735,9 @@
                     type="button"
                     id="btnSubmitEmailReport"
                     class="elc-btn"
-                    onclick="window.submitEmailReportLead()"
+                    onclick="window.submitEmailReportLead('bottom')"
                   >
-                    <i class="fa-solid fa-paper-plane"></i> <span>무료 비교 리포트 받기</span>
+                    <i class="fa-solid fa-paper-plane"></i> <span>무료 리포트 받기</span>
                   </button>
                 </div>
                 <label class="elc-consent">
@@ -1664,18 +1748,18 @@
             </div>
 
             <!-- ② 2차 선택형 대기 카드: 매일 아침 카톡 순위 · 경쟁사 3곳 리뷰 변동 사전 체험 대기 -->
-            <div id="kakaoDailyAlertCard" style="margin-top:16px; padding:18px 16px; background:#0f172a; border-radius:14px; border:1px solid #334155; color:#ffffff; box-shadow:0 4px 16px rgba(0,0,0,0.08); word-break:keep-all; overflow-wrap:break-word; box-sizing:border-box; width:100%; max-width:100%; overflow:hidden;">
+            <div id="kakaoDailyAlertCard" style="margin-top:16px; padding:18px 16px; background:#0f172a; border-radius:14px; border:1px solid #334155; color:#ffffff; box-shadow:0 4px 16px rgba(0,0,0,0.08); word-break:keep-all; overflow-wrap:break-word; box-sizing:border-box; width:100%; max-width:100%;">
               <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap:16px; align-items:start; width:100%; box-sizing:border-box;">
                 <!-- 좌측 설명 및 무료 사전 체험 신청 -->
                 <div style="width:100%; max-width:100%; box-sizing:border-box;">
                   <div style="display:inline-flex; align-items:center; gap:6px; background:rgba(254,240,138,0.14); color:#fde047; border:1px solid rgba(254,240,138,0.3); font-size:11.5px; font-weight:700; padding:4px 12px; border-radius:999px; margin-bottom:10px; max-width:100%; box-sizing:border-box;">
                     <i class="fa-solid fa-bell"></i> <span>무료 사전 체험 대기 · 오픈 시 우선 안내 (결제 없음)</span>
                   </div>
-                  <h3 style="font-size:16px; font-weight:800; color:#ffffff; margin:0 0 8px 0; line-height:1.4; word-break:keep-all;">
+                  <h3 style="font-size:16px; font-weight:800; color:#ffffff; margin:0 0 8px 0; line-height:1.4; text-wrap:balance; word-break:keep-all;">
                     매일 아침 카톡으로 내 매장 순위 · 경쟁사 3곳 리뷰 변동 받아보기
                   </h3>
-                  <p style="font-size:12.5px; color:#cbd5e1; margin:0 0 14px 0; line-height:1.62; word-break:keep-all;">
-                    <b>[${escapeHtml(targetKw)}]</b> 일일 순위 변동과 상위 1~3위(<b>${escapeHtml(comp1)} · ${escapeHtml(comp2)} · ${escapeHtml(comp3)}</b>) 영수증·블로그 리뷰 증감을 매일 오전 9시 카카오톡으로 요약해 드립니다. 정식 오픈 시 무료 사전 체험 안내를 가장 먼저 받아보세요.
+                  <p style="font-size:12.5px; color:#cbd5e1; margin:0 0 14px 0; line-height:1.62; text-wrap:pretty; max-width:38rem; word-break:keep-all;">
+                    <b>[${escapeHtml(targetKw)}]</b> 일일 순위 변동과 상위 1~3위(<b>${escapeHtml(comp1)} · ${escapeHtml(comp2)} · ${escapeHtml(comp3)}</b>) 영수증·블로그 리뷰 증감을 매일 오전 9시 카카오톡으로 요약해 드립니다. 이메일을 함께 남기시면 오픈 전까지 무료 주간 변동 리포트를 먼저 받아보실 수 있습니다.
                   </p>
                   <div id="kakaoAlertFormInner" style="width:100%; box-sizing:border-box;">
                     <div style="display:flex; flex-direction:column; gap:8px; width:100%; box-sizing:border-box;">
@@ -1694,10 +1778,17 @@
                         oninput="window.formatPlaceLeadPhone(this)"
                         style="width:100%; max-width:100%; box-sizing:border-box; min-height:44px; padding:10px 12px; border-radius:8px; border:1px solid #475569; background:#1e293b; color:#ffffff; font-size:13px; font-weight:600; outline:none;"
                       />
+                      <input
+                        type="email"
+                        id="kakaoAlertEmailInput"
+                        placeholder="오픈 전 무료 주간 리포트 먼저 받을 이메일 (선택 · owner@naver.com)"
+                        autocomplete="email"
+                        style="width:100%; max-width:100%; box-sizing:border-box; min-height:44px; padding:10px 12px; border-radius:8px; border:1px solid #475569; background:#1e293b; color:#ffffff; font-size:13px; font-weight:600; outline:none;"
+                      />
                     </div>
                     <label style="display:flex; align-items:flex-start; gap:8px; margin-top:10px; font-size:11.5px; color:#cbd5e1; line-height:1.45; cursor:pointer;">
                       <input type="checkbox" id="kakaoAlertPrivacyAgree" style="width:15px; height:15px; margin-top:2px; accent-color:#facc15; cursor:pointer; flex-shrink:0;" />
-                      <span>[필수] 출시 사전 알림 안내를 위한 개인정보(상호명·휴대폰 번호) 수집 및 이용 동의 (<a href="/privacy" target="_blank" rel="noopener" style="color:#fde047; text-decoration:underline;">전문 보기</a>)</span>
+                      <span>[필수] 출시 사전 알림 및 주간 리포트(선택 이메일 입력 시) 발송을 위한 개인정보(상호명·휴대폰 번호·선택 이메일) 수집·이용 동의 (<a href="/privacy" target="_blank" rel="noopener" style="color:#fde047; text-decoration:underline;">전문 보기</a>)</span>
                     </label>
                     <button
                       type="button"
@@ -1706,10 +1797,10 @@
                       style="margin-top:10px; width:100%; max-width:100%; box-sizing:border-box; min-height:46px; padding:12px 14px; border-radius:8px; border:none; background:#fee500; color:#191919; font-size:13px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; line-height:1.45; text-align:center; white-space:normal; word-break:keep-all; transition:all 0.2s;"
                     >
                       <i class="fa-solid fa-bell" style="flex-shrink:0;"></i>
-                      <span>무료 사전 체험 · 카톡 일간 알림 신청하기</span>
+                      <span>사전 체험 대기 신청하기</span>
                     </button>
                     <div style="margin-top:8px; font-size:11px; color:#94a3b8; line-height:1.45;">
-                      ✓ 지금 카드 등록·유료 결제 없음 · 정식 오픈 시 알림톡으로 무료 체험 먼저 안내됩니다
+                      ✓ 지금 카드 등록·유료 결제 없음 · 선택 이메일 입력 시 즉시 비교 리포트 + 매주 월요일 무료 요약 자동 연동
                     </div>
                   </div>
                 </div>
@@ -2211,8 +2302,8 @@
         const s = window.currentPlaceDiagSummary || {};
         const kw = d.query || (inputKeyword && inputKeyword.value.trim()) || '플레이스 키워드';
         if (typeof window.trackPostSyncEvent === 'function') {
-          window.trackPostSyncEvent('place_result_cta_click', {
-            cta_type: 'scorecard_png',
+          window.trackPostSyncEvent('place_share_action', {
+            action_type: 'scorecard_png',
             keyword: kw,
             has_target: Boolean(d.myPlace || d.target || (inputTarget && inputTarget.value.trim()))
           });
@@ -2377,8 +2468,8 @@
         const d = window.currentPlaceData || {};
         const kw = (d && d.query) || inputKeyword.value.trim();
         const target = (d && d.myPlace && d.myPlace.name) || (d && d.target) || inputTarget.value.trim();
-        window.trackPostSyncEvent?.('place_result_cta_click', {
-          cta_type: 'share_link',
+        window.trackPostSyncEvent?.('place_share_action', {
+          action_type: 'share_link',
           keyword: kw,
           has_target: Boolean(target),
         });
@@ -2398,8 +2489,8 @@
         const d = window.currentPlaceData;
         const kw = (d && d.query) || inputKeyword.value.trim();
         const target = (d && d.target) || (d && d.myPlace ? d.myPlace.name : inputTarget.value.trim() || '매장');
-        window.trackPostSyncEvent?.('place_result_cta_click', {
-          cta_type: 'copy_summary',
+        window.trackPostSyncEvent?.('place_share_action', {
+          action_type: 'copy_summary',
           keyword: kw,
           has_target: Boolean((d && d.target) || (d && d.myPlace)),
         });
@@ -2442,12 +2533,36 @@
         }
       };
 
-      // Stage 1: 이메일 1칸 무료 1~5위 비교 리포트 · 주간 변동 요약 신청 핸들러
-      window.submitEmailReportLead = async function() {
-        const emailEl = document.getElementById('reportEmailInput');
-        const agreeEl = document.getElementById('reportEmailPrivacyAgree');
-        const btnEl = document.getElementById('btnSubmitEmailReport');
-        const formInner = document.getElementById('emailReportFormInner');
+      // Stage 1: 이메일 1칸 무료 1~5위 비교 리포트 · 주간 변동 요약 신청 핸들러 (상단 인라인 · 하단 카드 공용)
+      function renderEmailReportSuccessState(kw, emailVal, isSentNow) {
+        const titleText = isSentNow
+          ? `[${escapeHtml(kw)}] 1~5위 비교 리포트 발송 완료`
+          : `[${escapeHtml(kw)}] 비교 리포트 신청 접수 완료`;
+        const bodyHtml = isSentNow
+          ? `방금 <b>${escapeHtml(emailVal)}</b> 주소로 1~5위 비교 리포트를 발송했습니다. 1~2분 내 미수신 시 스팸함을 확인해 주세요. (매주 월요일 오전 주간 변동 요약 · 최대 12주 · 메일 하단에서 언제든 수신거부 가능)`
+          : `입력하신 <b>${escapeHtml(emailVal)}</b> 주소로 접수는 완료되었으나 메일 발송이 일시 지연되어 확인 후 순차 발송됩니다.`;
+        const doneHtml = `
+          <div style="background:#eff6ff; border:1.5px solid #2563eb; border-radius:12px; padding:16px; color:#0f172a; word-break:keep-all; overflow-wrap:break-word;">
+            <div style="font-size:14.5px; font-weight:800; color:#1d4ed8; margin-bottom:6px;">
+              <i class="fa-solid fa-circle-check"></i> ${titleText}
+            </div>
+            <p style="font-size:12.5px; color:#334155; margin:0; line-height:1.6;">
+              ${bodyHtml}
+            </p>
+          </div>
+        `;
+        ['topEmailReportFormInner', 'emailReportFormInner'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.innerHTML = doneHtml;
+        });
+      }
+
+      window.submitEmailReportLead = async function(placement) {
+        const isTop = placement === 'top';
+        const emailEl = document.getElementById(isTop ? 'topReportEmailInput' : 'reportEmailInput');
+        const agreeEl = document.getElementById(isTop ? 'topReportEmailPrivacyAgree' : 'reportEmailPrivacyAgree');
+        const btnEl = document.getElementById(isTop ? 'btnSubmitTopEmailReport' : 'btnSubmitEmailReport');
+        const formInner = document.getElementById(isTop ? 'topEmailReportFormInner' : 'emailReportFormInner');
 
         const emailVal = emailEl ? emailEl.value.trim() : '';
         const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
@@ -2489,6 +2604,7 @@
               email: emailVal,
               metadata: {
                 inquiryType: '1~5위 비교 리포트 · 주간 순위 변동 무료 이메일 신청',
+                formPlacement: isTop ? 'top_inline' : 'bottom_card',
                 privacyConsent: true,
                 consentTimestamp: new Date().toISOString(),
                 keyword: kw,
@@ -2500,7 +2616,7 @@
                 top1Name: diag.top1Name || '',
                 top5Name: diag.rank5Name || '',
                 monitoredCompetitors: top3Competitors,
-                message: `[이메일 무료 비교 리포트 · 주간 변동 요약 신청]\n• 수신 이메일: ${emailVal}\n• 조회 키워드: ${kw}\n• 대상 매장: ${storeName} (${myRank})\n• 상위 3곳 참고: ${top3Competitors}`
+                message: `[이메일 무료 비교 리포트 · 주간 변동 요약 신청]\n• 수신 이메일: ${emailVal}\n• 신청 위치: ${isTop ? '상단 인라인 폼' : '하단 진단 카드'}\n• 조회 키워드: ${kw}\n• 대상 매장: ${storeName} (${myRank})\n• 상위 3곳 참고: ${top3Competitors}`
               }
             })
           });
@@ -2511,13 +2627,14 @@
             showToast(errMsg);
             if (btnEl) {
               btnEl.disabled = false;
-              btnEl.innerHTML = '<i class="fa-solid fa-paper-plane"></i> <span>무료 비교 리포트 받기</span>';
+              btnEl.innerHTML = '<i class="fa-solid fa-paper-plane"></i> <span>무료 리포트 받기</span>';
             }
             if (formInner && (result.emailStatus === 'COOLDOWN' || result.emailStatus === 'LIMIT_REACHED')) {
-              const prevNotice = document.getElementById('emailReportStatusNotice');
+              const noticeId = isTop ? 'topEmailReportStatusNotice' : 'emailReportStatusNotice';
+              const prevNotice = document.getElementById(noticeId);
               if (prevNotice) prevNotice.remove();
               const notice = document.createElement('div');
-              notice.id = 'emailReportStatusNotice';
+              notice.id = noticeId;
               notice.style.cssText = 'margin-top:10px; padding:10px 12px; border-radius:8px; background:#fffbeb; border:1px solid #fde68a; color:#92400e; font-size:12px; line-height:1.55; word-break:keep-all;';
               notice.textContent = errMsg;
               formInner.appendChild(notice);
@@ -2525,51 +2642,29 @@
             return;
           }
 
-          if (formInner) {
-            const isSentNow = result.emailStatus === 'SENT';
-            const titleText = isSentNow
-              ? `[${escapeHtml(kw)}] 1~5위 비교 리포트 발송 완료`
-              : `[${escapeHtml(kw)}] 비교 리포트 신청 접수 완료`;
-            const bodyHtml = isSentNow
-              ? `방금 <b>${escapeHtml(emailVal)}</b> 주소로 1~5위 비교 리포트를 발송했습니다. 1~2분 내 미수신 시 스팸함을 확인해 주세요. (매주 월요일 오전 주간 변동 요약 · 최대 12주 · 메일 하단에서 언제든 수신거부 가능)`
-              : `입력하신 <b>${escapeHtml(emailVal)}</b> 주소로 접수는 완료되었으나 메일 발송이 일시 지연되어 확인 후 순차 발송됩니다.`;
-
-            formInner.innerHTML = `
-              <div style="background:#eff6ff; border:1.5px solid #2563eb; border-radius:12px; padding:16px; color:#0f172a; word-break:keep-all; overflow-wrap:break-word;">
-                <div style="font-size:14.5px; font-weight:800; color:#1d4ed8; margin-bottom:6px;">
-                  <i class="fa-solid fa-circle-check"></i> ${titleText}
-                </div>
-                <p style="font-size:12.5px; color:#334155; margin:0; line-height:1.6;">
-                  ${bodyHtml}
-                </p>
-              </div>
-            `;
-          }
-          window.trackPostSyncEvent?.('place_result_cta_click', {
-            cta_type: 'email_report_submit',
-            keyword: kw,
-            has_target: Boolean(d.myPlace || d.target)
-          });
+          renderEmailReportSuccessState(kw, emailVal, result.emailStatus === 'SENT');
           window.trackPostSyncEvent?.('generate_lead', {
             lead_type: 'place_report_email',
+            placement: isTop ? 'top_inline' : 'bottom_card',
             keyword: kw,
             has_target: Boolean(d.myPlace || d.target)
           });
-          showToast('무료 비교 리포트 이메일 신청이 완료되었습니다.');
+          showToast('무료 비교 리포트 이메일 신청을 완료했습니다.');
         } catch (err) {
           console.error(err);
           showToast('네트워크 통신 오류가 발생했습니다.');
           if (btnEl) {
             btnEl.disabled = false;
-            btnEl.innerHTML = '<i class="fa-solid fa-paper-plane"></i> <span>무료 비교 리포트 받기</span>';
+            btnEl.innerHTML = '<i class="fa-solid fa-paper-plane"></i> <span>무료 리포트 받기</span>';
           }
         }
       };
 
-      // Stage 2: 일간 순위 & 경쟁사 3곳 브리핑 무료 사전 체험 대기 신청 핸들러
+      // Stage 2: 일간 순위 & 경쟁사 3곳 브리핑 무료 사전 체험 대기 신청 핸들러 (+ 선택 이메일 주간 리포트 자동 연동)
       window.submitKakaoAlertSubscription = async function() {
         const storeEl = document.getElementById('kakaoAlertStoreInput');
         const phoneEl = document.getElementById('kakaoAlertPhoneInput');
+        const emailEl = document.getElementById('kakaoAlertEmailInput');
         const agreeEl = document.getElementById('kakaoAlertPrivacyAgree');
         const btnEl = document.getElementById('btnSubmitKakaoAlert');
         const formInner = document.getElementById('kakaoAlertFormInner');
@@ -2589,6 +2684,14 @@
           return;
         }
 
+        const emailVal = emailEl ? emailEl.value.trim() : '';
+        const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+        if (emailVal && !emailPattern.test(emailVal)) {
+          showToast('선택 이메일 형식이 올바르지 않습니다. owner@naver.com 형식으로 확인하거나 비워 주세요.');
+          if (emailEl) emailEl.focus();
+          return;
+        }
+
         if (!agreeEl || !agreeEl.checked) {
           showToast('출시 사전 알림 안내를 위해 개인정보 수집 및 이용에 동의해 주세요.');
           if (agreeEl) agreeEl.focus();
@@ -2598,12 +2701,15 @@
         const d = window.currentPlaceData || {};
         const diag = window.currentPlaceDiagSummary || {};
         const kw = d.query || inputKeyword.value.trim();
+        const targetPlaceId = (d.myPlace && d.myPlace.id) ? String(d.myPlace.id) : '';
         const myRank = d.myPlace ? `현재 ${d.myPlace.rank}위` : '20위권 밖 (미노출)';
         const top3Competitors = (d.rankingList || []).slice(0, 3).map(it => `${it.rank}위 ${it.name}`).join(', ');
 
         if (btnEl) {
           btnEl.disabled = true;
-          btnEl.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> <span>사전 체험 신청 접수 중...</span>';
+          btnEl.innerHTML = emailVal
+            ? '<i class="fa-solid fa-circle-notch fa-spin"></i> <span>대기 등록 및 무료 리포트 발송 중...</span>'
+            : '<i class="fa-solid fa-circle-notch fa-spin"></i> <span>사전 체험 신청 접수 중...</span>';
         }
 
         try {
@@ -2616,17 +2722,21 @@
               businessName: storeName,
               name: storeName,
               phone: phoneVal,
+              email: emailVal,
               metadata: {
                 inquiryType: '일간 순위 & 경쟁사 3곳 브리핑 무료 사전 체험 대기 (결제 없음)',
                 subscriptionPlan: 'kakao_daily_free_trial_waitlist',
+                subscribeWeeklyReport: Boolean(emailVal),
                 privacyConsent: true,
                 consentTimestamp: new Date().toISOString(),
                 keyword: kw,
+                target: storeName,
+                targetPlaceId,
                 location: kw,
                 currentRank: myRank,
                 diagnosisScore: diag.diagScore ?? null,
                 monitoredCompetitors: top3Competitors,
-                message: `[카톡 일간 브리핑 무료 사전 체험 대기]\n• 관심 키워드: ${kw}\n• 내 매장: ${storeName} (${myRank})\n• 참고 상위 매장 3곳: ${top3Competitors}\n• 알림 수신 번호: ${phoneVal}`
+                message: `[카톡 일간 브리핑 무료 사전 체험 대기]\n• 관심 키워드: ${kw}\n• 내 매장: ${storeName} (${myRank})\n• 참고 상위 매장 3곳: ${top3Competitors}\n• 알림 수신 번호: ${phoneVal}${emailVal ? `\n• 주간 리포트 연동 이메일: ${emailVal}` : ''}`
               }
             })
           });
@@ -2636,12 +2746,17 @@
             showToast(result.error || '사전 체험 신청 중 오류가 발생했습니다.');
             if (btnEl) {
               btnEl.disabled = false;
-              btnEl.innerHTML = '<i class="fa-solid fa-bell" style="flex-shrink:0;"></i> <span>무료 사전 체험 · 카톡 일간 알림 신청하기</span>';
+              btnEl.innerHTML = '<i class="fa-solid fa-bell" style="flex-shrink:0;"></i> <span>사전 체험 대기 신청하기</span>';
             }
             return;
           }
 
           if (formInner) {
+            const linkedExtraHtml = result.weeklyReportLinked
+              ? `<p style="font-size:12px; color:#93c5fd; margin:8px 0 0 0; line-height:1.55;">✉️ 함께 입력하신 <b>${escapeHtml(emailVal)}</b> 주소로 1차 비교 리포트를 발송했으며, 오픈 전까지 매주 월요일 무료 변동 요약을 자동 발송합니다.</p>`
+              : (emailVal && result.emailNotice)
+                ? `<p style="font-size:12px; color:#fde68a; margin:8px 0 0 0; line-height:1.55;">ℹ️ ${escapeHtml(result.emailNotice)}</p>`
+                : '';
             formInner.innerHTML = `
               <div style="background:#0f172a; border:1.5px solid #facc15; border-radius:12px; padding:16px; color:#ffffff; word-break:keep-all; overflow-wrap:break-word;">
                 <div style="font-size:14.5px; font-weight:800; color:#facc15; margin-bottom:6px;">
@@ -2650,25 +2765,35 @@
                 <p style="font-size:12.5px; color:#e2e8f0; margin:0; line-height:1.6;">
                   입력하신 <b>${escapeHtml(phoneVal)}</b> 번호로 <b>[${escapeHtml(kw)}]</b> 일일 순위·경쟁사 브리핑 정식 오픈 시 무료 사전 체험 안내를 가장 먼저 보내드립니다. (유료 결제 없음)
                 </p>
+                ${linkedExtraHtml}
               </div>
             `;
+          }
+          if (result.weeklyReportLinked && emailVal) {
+            renderEmailReportSuccessState(kw, emailVal, result.emailStatus === 'SENT');
           }
           window.trackPostSyncEvent?.('submit_waitlist', {
             keyword: kw,
             source: 'place_kakao_alert',
-            plan: 'free_trial_waitlist'
+            plan: 'free_trial_waitlist',
+            weekly_email_linked: Boolean(result.weeklyReportLinked)
           });
           window.trackPostSyncEvent?.('generate_lead', {
             lead_type: 'kakao_daily_alert_waitlist',
-            keyword: kw
+            keyword: kw,
+            weekly_email_linked: Boolean(result.weeklyReportLinked)
           });
-          showToast('무료 사전 체험 대기 신청이 완료되었습니다.');
+          showToast(
+            result.weeklyReportLinked
+              ? '사전 체험 대기 및 무료 주간 이메일 리포트 신청을 완료했습니다.'
+              : '무료 사전 체험 대기 신청을 완료했습니다.'
+          );
         } catch (err) {
           console.error(err);
           showToast('네트워크 통신 오류가 발생했습니다.');
           if (btnEl) {
             btnEl.disabled = false;
-            btnEl.innerHTML = '<i class="fa-solid fa-bell" style="flex-shrink:0;"></i> <span>무료 사전 체험 · 카톡 일간 알림 신청하기</span>';
+            btnEl.innerHTML = '<i class="fa-solid fa-bell" style="flex-shrink:0;"></i> <span>사전 체험 대기 신청하기</span>';
           }
         }
       };

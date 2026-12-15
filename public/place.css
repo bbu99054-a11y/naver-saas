@@ -2236,6 +2236,135 @@
       cursor: pointer;
     }
 
+    /* ✉️ 상단 결과 바 인라인 무료 리포트 패널 */
+    .rqb-inline-lead {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1.5px solid #93c5fd;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      box-sizing: border-box;
+    }
+    .rqb-inline-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .rqb-inline-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.4;
+      text-wrap: balance;
+      margin: 0;
+    }
+    .rqb-inline-close {
+      background: #ffffff;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 4px 10px;
+      min-height: 30px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1.3;
+    }
+    .rqb-inline-close:hover {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    .rqb-inline-desc {
+      font-size: 12.5px;
+      color: #475569;
+      line-height: 1.6;
+      text-wrap: pretty;
+      max-width: 38rem;
+      margin: 0 0 10px 0;
+    }
+
+    /* 🏢 업종별 10대 플레이스 진단 내부 링크 허브 */
+    .industry-mesh-section {
+      margin-top: 28px;
+      padding: 22px 20px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      box-sizing: border-box;
+    }
+    .industry-mesh-head {
+      margin-bottom: 14px;
+    }
+    .industry-mesh-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #1d4ed8;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 3px 10px;
+      border-radius: 999px;
+      line-height: 1.3;
+      margin-bottom: 8px;
+    }
+    .industry-mesh-title {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.35;
+      text-wrap: balance;
+      margin: 0 0 6px 0;
+    }
+    .industry-mesh-desc {
+      font-size: 13px;
+      color: #475569;
+      line-height: 1.6;
+      text-wrap: pretty;
+      max-width: 38rem;
+      margin: 0;
+    }
+    .industry-mesh-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+    }
+    .industry-mesh-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-height: 42px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      color: #0f172a;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: none;
+      line-height: 1.35;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .industry-mesh-chip:hover {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: #1d4ed8;
+    }
+    .industry-mesh-chip i {
+      font-size: 10.5px;
+      color: #2563eb;
+      flex-shrink: 0;
+    }
+
     @media (max-width: 640px) {
       .all-in-one-solution-card {
         padding: 16px 12px;
@@ -2245,8 +2374,12 @@
       }
       .result-quick-bar,
       .email-lead-card,
-      .ranking-card {
+      .ranking-card,
+      .industry-mesh-section {
         padding: 14px 12px;
+      }
+      .rqb-inline-lead {
+        padding: 12px;
       }
       .elc-form-row {
         flex-direction: column;
@@ -2260,10 +2393,16 @@
       .rqb-actions {
         flex-direction: column;
       }
+      .industry-mesh-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
 
     @media (max-width: 380px) {
       .rm-card-metrics {
         grid-template-columns: repeat(2, 1fr);
+      }
+      .industry-mesh-grid {
+        grid-template-columns: 1fr;
       }
     }

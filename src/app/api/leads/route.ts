@@ -134,51 +134,47 @@ export async function POST(req: Request) {
     let emailStatus: EmailReportStatus | null = null
     let subscriptionId: string | null = null
     let emailSendError: string | null = null
+    let emailNotice: string | null = null
     let cleanKeyword = ''
     let normalizedTargetName = ''
     let cleanTargetPlaceId: string | null = null
     let emailHash = ''
 
-    if (isEmailReportLead) {
-      if (!hasValidEmail) {
-        return NextResponse.json(
-          { error: '리포트를 받으실 정확한 이메일 주소를 입력해 주세요.' },
-          { status: 400 }
-        )
-      }
+    const rawKeyword =
+      typeof metadata.keyword === 'string'
+        ? metadata.keyword
+        : typeof metadata.location === 'string'
+          ? metadata.location
+          : ''
+    cleanKeyword = rawKeyword
+      .replace(/[.,!?~#*]+$/, '')
+      .replace(/<[^>]*>/g, '')
+      .trim()
+      .slice(0, 50)
 
-      const rawKeyword =
-        typeof metadata.keyword === 'string'
-          ? metadata.keyword
-          : typeof metadata.location === 'string'
-            ? metadata.location
-            : ''
-      cleanKeyword = rawKeyword
-        .replace(/[.,!?~#*]+$/, '')
-        .replace(/<[^>]*>/g, '')
-        .trim()
-        .slice(0, 50)
+    const rawTarget =
+      typeof metadata.target === 'string'
+        ? metadata.target
+        : cleanBusinessName || ''
+    normalizedTargetName = rawTarget.replace(/<[^>]*>/g, '').trim().slice(0, 80)
+    if (normalizedTargetName === `${cleanKeyword} 상권 진단`) {
+      normalizedTargetName = ''
+    }
 
-      if (!cleanKeyword) {
-        return NextResponse.json(
-          { error: '조회 키워드 정보가 필요합니다. 순위 조회 후 다시 신청해 주세요.' },
-          { status: 400 }
-        )
-      }
+    const rawPlaceId = typeof metadata.targetPlaceId === 'string' ? metadata.targetPlaceId : ''
+    cleanTargetPlaceId = rawPlaceId.replace(/[^0-9]/g, '').slice(0, 30) || null
 
-      const rawTarget =
-        typeof metadata.target === 'string'
-          ? metadata.target
-          : cleanBusinessName || ''
-      normalizedTargetName = rawTarget.replace(/<[^>]*>/g, '').trim().slice(0, 80)
-      if (normalizedTargetName === `${cleanKeyword} 상권 진단`) {
-        normalizedTargetName = ''
-      }
+    const shouldAutoLinkWeeklyEmail =
+      isKakaoSub &&
+      hasValidEmail &&
+      cleanKeyword.length > 0 &&
+      metadata.subscribeWeeklyReport !== false
 
-      const rawPlaceId = typeof metadata.targetPlaceId === 'string' ? metadata.targetPlaceId : ''
-      cleanTargetPlaceId = rawPlaceId.replace(/[^0-9]/g, '').slice(0, 30) || null
-
-      // 하루 최대 5건 IP 제한 (메일 폭탄 방어)
+    const checkWeeklyReportGuards = async (): Promise<{
+      allowed: boolean
+      status?: EmailReportStatus
+      error?: string
+    }> => {
       const dailyIpCheck = await checkPersistentIpRateLimit(
         'leads_email_daily',
         clientIp,
@@ -186,14 +182,11 @@ export async function POST(req: Request) {
         EMAIL_REPORT_COOLDOWN_MS
       )
       if (!dailyIpCheck.allowed) {
-        return NextResponse.json(
-          {
-            success: false,
-            emailStatus: EMAIL_REPORT_STATUS.COOLDOWN,
-            error: '동일 네트워크에서 하루 최대 5건까지 리포트 신청이 가능합니다. 내일 다시 이용해 주세요.',
-          },
-          { status: 429 }
-        )
+        return {
+          allowed: false,
+          status: EMAIL_REPORT_STATUS.COOLDOWN,
+          error: '동일 네트워크에서 하루 최대 5건까지 리포트 신청이 가능합니다. 내일 다시 이용해 주세요.',
+        }
       }
 
       emailHash = hashEmailForLookup(cleanEmail)
@@ -209,14 +202,11 @@ export async function POST(req: Request) {
           select: { id: true },
         })
         if (recentSent) {
-          return NextResponse.json(
-            {
-              success: false,
-              emailStatus: EMAIL_REPORT_STATUS.COOLDOWN,
-              error: '해당 이메일로 최근 24시간 내 이미 비교 리포트가 발송되었습니다. 기존 메일을 확인하거나 내일 다시 신청해 주세요.',
-            },
-            { status: 429 }
-          )
+          return {
+            allowed: false,
+            status: EMAIL_REPORT_STATUS.COOLDOWN,
+            error: '해당 이메일로 최근 24시간 내 이미 비교 리포트가 발송되었습니다. 기존 메일을 확인하거나 내일 다시 신청해 주세요.',
+          }
         }
 
         const activeSubs = await prisma.placeReportSubscription.findMany({
@@ -232,14 +222,11 @@ export async function POST(req: Request) {
         ).length
 
         if (otherActiveCount >= MAX_ACTIVE_KEYWORDS_PER_EMAIL) {
-          return NextResponse.json(
-            {
-              success: false,
-              emailStatus: EMAIL_REPORT_STATUS.LIMIT_REACHED,
-              error: `무료 주간 리포트는 이메일당 최대 ${MAX_ACTIVE_KEYWORDS_PER_EMAIL}개 키워드까지 동시 구독할 수 있습니다. 기존 메일 하단 수신거부 후 새로 신청해 주세요.`,
-            },
-            { status: 429 }
-          )
+          return {
+            allowed: false,
+            status: EMAIL_REPORT_STATUS.LIMIT_REACHED,
+            error: `무료 주간 리포트는 이메일당 최대 ${MAX_ACTIVE_KEYWORDS_PER_EMAIL}개 키워드까지 동시 구독할 수 있습니다. 기존 메일 하단 수신거부 후 새로 신청해 주세요.`,
+          }
         }
         dbGuardsChecked = true
       } catch (guardErr) {
@@ -249,15 +236,42 @@ export async function POST(req: Request) {
       if (!dbGuardsChecked) {
         const memCooldown = checkEmailCoolDown(cleanEmail, EMAIL_REPORT_COOLDOWN_MS)
         if (!memCooldown.allowed) {
-          return NextResponse.json(
-            {
-              success: false,
-              emailStatus: EMAIL_REPORT_STATUS.COOLDOWN,
-              error: '해당 이메일로 최근 24시간 내 이미 비교 리포트가 발송되었습니다. 내일 다시 시도해 주세요.',
-            },
-            { status: 429 }
-          )
+          return {
+            allowed: false,
+            status: EMAIL_REPORT_STATUS.COOLDOWN,
+            error: '해당 이메일로 최근 24시간 내 이미 비교 리포트가 발송되었습니다. 내일 다시 시도해 주세요.',
+          }
         }
+      }
+
+      return { allowed: true }
+    }
+
+    if (isEmailReportLead) {
+      if (!hasValidEmail) {
+        return NextResponse.json(
+          { error: '리포트를 받으실 정확한 이메일 주소를 입력해 주세요.' },
+          { status: 400 }
+        )
+      }
+
+      if (!cleanKeyword) {
+        return NextResponse.json(
+          { error: '조회 키워드 정보가 필요합니다. 순위 조회 후 다시 신청해 주세요.' },
+          { status: 400 }
+        )
+      }
+
+      const guardResult = await checkWeeklyReportGuards()
+      if (!guardResult.allowed) {
+        return NextResponse.json(
+          {
+            success: false,
+            emailStatus: guardResult.status || EMAIL_REPORT_STATUS.COOLDOWN,
+            error: guardResult.error || '리포트 신청 제한에 도달했습니다.',
+          },
+          { status: 429 }
+        )
       }
     }
 
@@ -294,9 +308,23 @@ export async function POST(req: Request) {
       console.error('[Leads API] DB save error (continuing response):', dbErr)
     }
 
-    // 2. place_report_email 전용: 서버 실측 조회 + 구독 등록 + 1차 비교 리포트 즉시 발송
-    if (isEmailReportLead) {
+    // 2. place_report_email 및 카톡 대기 선택 이메일 연동(EXP-01): 서버 실측 조회 + 구독 등록 + 1차 비교 리포트 즉시 발송
+    let shouldEnrollAndSend = isEmailReportLead
+    if (shouldAutoLinkWeeklyEmail) {
+      const autoGuard = await checkWeeklyReportGuards()
+      if (autoGuard.allowed) {
+        shouldEnrollAndSend = true
+      } else {
+        emailStatus = autoGuard.status || EMAIL_REPORT_STATUS.COOLDOWN
+        emailNotice = autoGuard.error || '기존 주간 리포트 발송 제한으로 대기 신청만 우선 접수되었습니다.'
+      }
+    }
+
+    if (shouldEnrollAndSend) {
       try {
+        if (!emailHash) {
+          emailHash = hashEmailForLookup(cleanEmail)
+        }
         const report = await getPlaceRankReport({
           query: cleanKeyword,
           target: normalizedTargetName,
@@ -418,11 +446,12 @@ export async function POST(req: Request) {
       ? `✅ DB 암호화 저장 완료 (ID: ${savedLeadId})`
       : `⚠️ DB 저장 실패 (Supabase 연결 점검 필요${dbErrorReason ? ` · ${dbErrorReason.slice(0, 80)}` : ''})`
 
-    const emailStatusLine = isEmailReportLead
-      ? emailStatus === EMAIL_REPORT_STATUS.SENT
-        ? `📬 고객 1차 비교 리포트 자동 발송 완료 (구독 ID: ${subscriptionId || '미저장'})`
-        : `⚠️ 고객 리포트 자동 발송 실패 (${emailSendError || '원인 미상'})`
-      : ''
+    const emailStatusLine =
+      isEmailReportLead || shouldAutoLinkWeeklyEmail
+        ? emailStatus === EMAIL_REPORT_STATUS.SENT
+          ? `📬 고객 1차 비교 리포트 자동 발송 완료 (구독 ID: ${subscriptionId || '미저장'})`
+          : `⚠️ 고객 리포트 자동 발송 미실행 (${emailNotice || emailSendError || '원인 미상'})`
+        : ''
 
     const headerLabel = isKakaoSub
       ? `💬 [플레이스 일일 순위·경쟁사 알림 출시 사전 대기 신청]`
@@ -473,10 +502,16 @@ export async function POST(req: Request) {
       await Promise.allSettled(notificationTasks)
     }
 
+    const weeklyReportLinked = Boolean(
+      shouldAutoLinkWeeklyEmail && (emailStatus === EMAIL_REPORT_STATUS.SENT || subscriptionId)
+    )
+
     return NextResponse.json({
       success: true,
       message: isKakaoSub
-        ? '출시 사전 알림 신청이 접수되었습니다.'
+        ? weeklyReportLinked
+          ? '출시 사전 알림 신청과 무료 주간 이메일 리포트 연동이 완료되었습니다.'
+          : '출시 사전 알림 신청이 접수되었습니다.'
         : isEmailReportLead
           ? emailStatus === EMAIL_REPORT_STATUS.SENT
             ? '비교 리포트가 이메일로 발송되었습니다.'
@@ -486,7 +521,9 @@ export async function POST(req: Request) {
       phone: cleanPhone || null,
       leadType,
       leadId: savedLeadId,
-      ...(isEmailReportLead ? { emailStatus, subscriptionId } : {}),
+      ...(isEmailReportLead || shouldAutoLinkWeeklyEmail
+        ? { emailStatus, subscriptionId, weeklyReportLinked, emailNotice }
+        : {}),
     })
   } catch (err: unknown) {
     console.error('[Leads API Exception]:', err)

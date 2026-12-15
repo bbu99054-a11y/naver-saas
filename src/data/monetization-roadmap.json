@@ -1,7 +1,7 @@
 {
   "project": "postsyncapp.com",
   "northStarGoal": "1인 무인 운영 기준 트래픽 극대화 + 최저 CS/최고 순수익 자동화",
-  "updatedAt": "2026-12-14",
+  "updatedAt": "2026-12-15",
   "currentPhase": "PHASE_1_TRAFFIC_AND_LEAD_SCALING",
   "businessProfile": {
     "adsenseAbandoned": true,
@@ -92,7 +92,8 @@
       "title": "9,900원 대기 폼에 선택 이메일 입력 추가 ➔ 무료 주간 이메일 리포트 자동 연동",
       "expectedImpact": "대기 신청 고객이 PostSync를 잊지 않고 매주 월요일 리포트를 받으며 유료 전환 대기 풀로 누적",
       "requiresApproval": true,
-      "status": "queued"
+      "status": "implemented",
+      "implementedAt": "2026-12-15"
     },
     {
       "id": "EXP-02",

@@ -22,7 +22,7 @@ function toRfc822(dateInput: string): string {
 
 export async function GET() {
   const baseUrl = 'https://www.postsyncapp.com'
-  const buildDate = new Date('2026-11-24T09:00:00.000Z').toUTCString()
+  const buildDate = new Date('2026-12-15T05:00:00.000Z').toUTCString()
 
   const coreAndIndustryItems = [
     {
