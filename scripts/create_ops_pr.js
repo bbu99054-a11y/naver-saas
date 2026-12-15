@@ -22,6 +22,7 @@ const fs = require("fs");
 const path = require("path");
 const { execFileSync } = require("child_process");
 const { initRuntime, getKstYmd } = require("./lib/common");
+const { recordChangeLog } = require("./lib/opsDb");
 
 const ROOT_DIR = path.resolve(__dirname, "..");
 initRuntime(ROOT_DIR);
@@ -164,6 +165,7 @@ async function main() {
   const slug = getArg("--slug");
   const targetTitle = getArg("--target-title");
   const caseCode = getArg("--case-code");
+  const categoryArg = getArg("--category");
   const summary = getArg("--summary");
   const keepBranch = hasFlag("--no-switch-main");
 
@@ -302,6 +304,42 @@ async function main() {
       throw new Error(`GitHub PR 생성 실패 (HTTP ${createRes.status}): ${pr.message || JSON.stringify(pr)}`);
     }
     prUrl = pr.html_url;
+  }
+
+  // ops_change_logs DB 자동 기록 (실패해도 PR 생성 흐름 차단 안 함)
+  let shortSha = null;
+  try {
+    shortSha = runGit(["rev-parse", "--short", "HEAD"]).trim();
+  } catch {
+    shortSha = null;
+  }
+
+  const inferredCategory =
+    categoryArg ||
+    (filesToStage.some((f) => /sitemap\.ts|rss\.xml/i.test(f))
+      ? "INDEXING"
+      : filesToStage.some((f) => /api\/leads|place\.css/i.test(f))
+        ? "FUNNEL_UX"
+        : "SEO");
+
+  try {
+    const logRes = await recordChangeLog({
+      changeDate: getKstYmd(),
+      category: inferredCategory,
+      caseCode: caseCode || null,
+      title,
+      summary: summary || title,
+      targetPath: slug || null,
+      filesChanged: filesToStage,
+      gitCommit: shortSha,
+      prUrl,
+      status: "PR_OPEN",
+    });
+    if (!logRes.ok) {
+      console.warn(`[create_ops_pr] ops_change_logs 기록 건너뜀: ${logRes.error}`);
+    }
+  } catch (dbErr) {
+    console.warn(`[create_ops_pr] ops_change_logs 기록 예외: ${dbErr.message}`);
   }
 
   if (!keepBranch) {

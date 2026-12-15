@@ -4,6 +4,7 @@
  * 사용법:
  *   node scripts/send_ops_briefing.js
  *   node scripts/send_ops_briefing.js --dry-run
+ *   node scripts/send_ops_briefing.js --save-metrics-only
  *   node scripts/send_ops_briefing.js --pr-url "https://github.com/..." --action-summary "개선 요약"
  *   node scripts/send_ops_briefing.js --note "네이버 서치어드바이저 재로그인 필요"
  *   node scripts/send_ops_briefing.js --note-file "src/data/ops-note.txt"
@@ -20,6 +21,12 @@ const {
   daysBetweenYmd,
   sendTelegramMessage,
 } = require("./lib/common");
+const {
+  upsertDailyMetric,
+  syncOpenPrStatuses,
+  evaluateMaturedChanges,
+  getRecentOpsContext,
+} = require("./lib/opsDb");
 
 const ROOT_DIR = path.resolve(__dirname, "..");
 initRuntime(ROOT_DIR);
@@ -95,9 +102,18 @@ async function fetchWeeklyGa4AndGsc() {
     funnel7d: {
       place_search: 0,
       place_result_cta_click: 0,
+      place_store_select: 0,
+      place_share_action: 0,
       submit_waitlist: 0,
       generate_lead: 0,
     },
+    funnelUsers7d: {
+      place_search: 0,
+      place_result_cta_click: 0,
+      submit_waitlist: 0,
+      generate_lead: 0,
+    },
+    leadConversionPct: 0,
     error: null,
   };
 
@@ -135,25 +151,41 @@ async function fetchWeeklyGa4AndGsc() {
       requestBody: {
         dateRanges: [{ startDate: "7daysAgo", endDate: "yesterday" }],
         dimensions: [{ name: "eventName" }],
-        metrics: [{ name: "eventCount" }],
+        metrics: [{ name: "eventCount" }, { name: "totalUsers" }],
         dimensionFilter: {
           filter: {
             fieldName: "eventName",
             inListFilter: {
-              values: ["place_search", "place_result_cta_click", "submit_waitlist", "generate_lead"],
+              values: [
+                "place_search",
+                "place_result_cta_click",
+                "place_store_select",
+                "place_share_action",
+                "submit_waitlist",
+                "generate_lead",
+              ],
             },
           },
         },
-        limit: "10",
+        limit: "15",
       },
     });
 
     for (const row of funnelRes.data.rows || []) {
       const ev = row.dimensionValues?.[0]?.value;
+      const cnt = parseInt(row.metricValues?.[0]?.value || "0", 10);
+      const usr = parseInt(row.metricValues?.[1]?.value || "0", 10);
       if (ev && Object.prototype.hasOwnProperty.call(ga4.funnel7d, ev)) {
-        ga4.funnel7d[ev] = parseInt(row.metricValues?.[0]?.value || "0", 10);
+        ga4.funnel7d[ev] = cnt;
+      }
+      if (ev && Object.prototype.hasOwnProperty.call(ga4.funnelUsers7d, ev)) {
+        ga4.funnelUsers7d[ev] = usr;
       }
     }
+    ga4.leadConversionPct =
+      ga4.funnelUsers7d.place_search > 0
+        ? Math.round((ga4.funnelUsers7d.generate_lead / ga4.funnelUsers7d.place_search) * 1000) / 10
+        : 0;
     ga4.ok = true;
   } catch (err) {
     ga4.error = err.message;
@@ -332,6 +364,7 @@ function updateOpsState(summaryPayload, extraMeta = {}) {
 
 async function main() {
   const dryRun = hasFlag("--dry-run");
+  const saveMetricsOnly = hasFlag("--save-metrics-only");
   const prUrl = getArg("--pr-url").trim();
   const actionSummary = getArg("--action-summary").trim();
   const noteInline = getArg("--note").trim();
@@ -368,6 +401,96 @@ async function main() {
   if (!ga4.ok) alerts.push(`GA4 조회 실패: ${ga4.error}`);
   if (!gsc.ok) alerts.push(`GSC 조회 실패: ${gsc.error}`);
 
+  // DB 날짜별 지표 페이로드 조립 및 저장/14일 성적표 평가
+  const dailyMetricPayload = {
+    metricDate: todayYmd,
+    ga4Users7d: ga4.usersCur,
+    ga4Views7d: ga4.viewsCur,
+    ga4AvgDurationSec: Math.round(Number(ga4.avgDurationCur || 0) * 10) / 10,
+    placeSearch7d: ga4.funnel7d.place_search,
+    placeSearchUsers7d: ga4.funnelUsers7d.place_search,
+    placeResultCta7d: ga4.funnel7d.place_result_cta_click,
+    placeStoreSelect7d: ga4.funnel7d.place_store_select,
+    placeShareAction7d: ga4.funnel7d.place_share_action,
+    waitlistSubmit7d: ga4.funnel7d.submit_waitlist,
+    generateLead7d: ga4.funnel7d.generate_lead,
+    leadConversionPct: ga4.leadConversionPct,
+    gscImpressions7d: gsc.impressionsCur,
+    gscClicks7d: gsc.clicksCur,
+    gscTopQueries: gsc.topQueries,
+    naverImpressions30d: naver?.summary?.totalImpressions ?? null,
+    naverClicks30d: naver?.summary?.totalClicks ?? null,
+    naverCtrPct: naver?.summary?.avgCtrPercent ?? null,
+    naverIndexedPages: naver?.diagnosis?.indexed ?? null,
+    naverCrawlRestricted: naver?.diagnosis?.crawlRestricted ?? null,
+    naverSeoWarnings: naver?.diagnosis?.seoWarnings ?? null,
+    naverSnapshotDate: naver?.exposeLastUpdated || (naver?.collectedAt ? String(naver.collectedAt).slice(0, 10) : null),
+    waitlist9900Total: health?.dbMetrics?.ok ? health.dbMetrics.leads.waitlist9900Total : 0,
+    waitlist9900Last7d: health?.dbMetrics?.ok ? health.dbMetrics.leads.waitlist9900Last7d : 0,
+    activeWeeklySubs: health?.dbMetrics?.ok ? health.dbMetrics.subscriptions.activeCount : 0,
+    weeklySentLast7d: health?.dbMetrics?.ok ? health.dbMetrics.subscriptions.weeklySentLast7d : 0,
+    backlinksCompleted: backlinkStatus ? backlinkStatus.completed : 0,
+    monetizationPhase: monetizationStatus ? monetizationStatus.phaseKey : null,
+    overallOk: alerts.length === 0,
+    rawSnapshot: {
+      ga4,
+      gsc,
+      naverSummary: naver?.summary || null,
+      naverDiagnosis: naver?.diagnosis || null,
+      caseCode: pending?.selectedAction?.caseCode || "CASE_0",
+    },
+  };
+
+  let dbSaveResult = null;
+  let newlyEvaluatedChanges = [];
+  let recentDbContext = null;
+
+  if (!dryRun || saveMetricsOnly) {
+    try {
+      dbSaveResult = await upsertDailyMetric(dailyMetricPayload);
+      await syncOpenPrStatuses();
+      const evalRes = await evaluateMaturedChanges(dailyMetricPayload, todayYmd);
+      if (evalRes?.ok && Array.isArray(evalRes.evaluated)) {
+        newlyEvaluatedChanges = evalRes.evaluated;
+      }
+      recentDbContext = await getRecentOpsContext({ metricsLimit: 4, changesLimit: 6 });
+    } catch (dbErr) {
+      console.warn("[send_ops_briefing] opsDb 연동 경고 (브리핑은 정상 계속):", dbErr.message);
+    }
+  } else {
+    try {
+      recentDbContext = await getRecentOpsContext({ metricsLimit: 4, changesLimit: 6 });
+    } catch {
+      // dry-run DB 조회 실패 시 무시
+    }
+  }
+
+  if (saveMetricsOnly) {
+    console.log(
+      JSON.stringify(
+        {
+          mode: "save-metrics-only",
+          metricDate: todayYmd,
+          dbSaveResult,
+          newlyEvaluatedCount: newlyEvaluatedChanges.length,
+          summary: {
+            ga4Users7d: dailyMetricPayload.ga4Users7d,
+            placeSearchUsers7d: dailyMetricPayload.placeSearchUsers7d,
+            leadConversionPct: dailyMetricPayload.leadConversionPct,
+            gscImpressions7d: dailyMetricPayload.gscImpressions7d,
+            naverIndexedPages: dailyMetricPayload.naverIndexedPages,
+            waitlist9900Total: dailyMetricPayload.waitlist9900Total,
+            activeWeeklySubs: dailyMetricPayload.activeWeeklySubs,
+            backlinksCompleted: dailyMetricPayload.backlinksCompleted,
+          },
+        },
+        null,
+        2
+      )
+    );
+    return;
+  }
+
   const lines = [];
   lines.push(`📊 <b>[PostSync 주 2회 운영·결재 리포트]</b>`);
   lines.push(`📅 ${todayYmd} (${weekday}) ${timeStr}`);
@@ -388,7 +511,7 @@ async function main() {
       `• 방문자: <b>${ga4.usersCur}명</b> (${formatPctChange(ga4.usersCur, ga4.usersPrev)}) · PV: <b>${ga4.viewsCur}회</b> (${formatPctChange(ga4.viewsCur, ga4.viewsPrev)}) · 체류 <b>${formatDuration(ga4.avgDurationCur)}</b>`
     );
     lines.push(
-      `• 퍼널: 조회 <b>${ga4.funnel7d.place_search}</b> ➔ CTA <b>${ga4.funnel7d.place_result_cta_click}</b> ➔ 9,900원 대기 <b>${ga4.funnel7d.submit_waitlist}</b> · 리드 <b>${ga4.funnel7d.generate_lead}</b>`
+      `• 퍼널: 조회 <b>${ga4.funnel7d.place_search}</b>(${ga4.funnelUsers7d.place_search}명) ➔ CTA <b>${ga4.funnel7d.place_result_cta_click}</b> ➔ 대기 <b>${ga4.funnel7d.submit_waitlist}</b> · 리드 <b>${ga4.funnel7d.generate_lead}</b> (조회자 전환 <b>${ga4.leadConversionPct}%</b>)`
     );
   } else {
     lines.push(`• GA4 지표 조회 실패`);
@@ -502,6 +625,44 @@ async function main() {
     lines.push("");
     lines.push(`📝 <b>추가 운영 메모</b>`);
     lines.push(escapeHtml(extraNote));
+  }
+
+  // 5. DB 날짜별 누적 및 14일 수정 성적표
+  const evaluatedToShow =
+    newlyEvaluatedChanges.length > 0
+      ? newlyEvaluatedChanges.slice(0, 2)
+      : (recentDbContext?.changes || [])
+          .filter((c) => c.outcome_summary)
+          .slice(0, 1)
+          .map((c) => ({
+            changeDate: c.change_date,
+            title: c.title,
+            outcomeSummary: c.outcome_summary,
+          }));
+  const pendingEvalChanges = (recentDbContext?.changes || []).filter(
+    (c) => (c.status === "DEPLOYED" || c.status === "MERGED") && !c.evaluated_at
+  );
+
+  if (dbSaveResult?.ok || recentDbContext?.ok) {
+    lines.push("");
+    lines.push(`5️⃣ <b>DB 지표 누적 · 수정 이력 성적표</b>`);
+    const totalDays = dbSaveResult?.totalDays || recentDbContext?.totalMetricDays || 0;
+    lines.push(
+      `• 지표 DB: ${dbSaveResult?.ok ? `✅ <b>${todayYmd}</b> 저장 완료` : "ℹ️ 조회 전용"} (누적 <b>${totalDays}일</b>)`
+    );
+    if (evaluatedToShow.length > 0) {
+      for (const ev of evaluatedToShow) {
+        lines.push(
+          `• 14일 성적표(${escapeHtml(ev.changeDate)} · ${escapeHtml(ev.title)}): ${escapeHtml(ev.outcomeSummary)}`
+        );
+      }
+    } else if (pendingEvalChanges.length > 0) {
+      const latest = pendingEvalChanges[0];
+      const elapsed = Math.max(0, daysBetweenYmd(latest.change_date, todayYmd));
+      lines.push(
+        `• 관찰 중인 최근 수정: <code>${escapeHtml(latest.change_date)}</code> ${escapeHtml(latest.title)} (${elapsed}/14일 경과)`
+      );
+    }
   }
 
   lines.push("");

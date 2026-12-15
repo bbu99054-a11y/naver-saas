@@ -229,5 +229,68 @@ model PlaceReportSubscription {
   @@map("place_report_subscriptions")
 }
 
+model OpsDailyMetric {
+  id                     String   @id @default(cuid())
+  metricDate             String   @unique @map("metric_date") // KST YYYY-MM-DD
+  ga4Users7d             Int      @default(0) @map("ga4_users_7d")
+  ga4Views7d             Int      @default(0) @map("ga4_views_7d")
+  ga4AvgDurationSec      Float    @default(0) @map("ga4_avg_duration_sec")
+  placeSearch7d          Int      @default(0) @map("place_search_7d")
+  placeSearchUsers7d     Int      @default(0) @map("place_search_users_7d")
+  placeResultCta7d       Int      @default(0) @map("place_result_cta_7d")
+  placeStoreSelect7d     Int      @default(0) @map("place_store_select_7d")
+  placeShareAction7d     Int      @default(0) @map("place_share_action_7d")
+  waitlistSubmit7d       Int      @default(0) @map("waitlist_submit_7d")
+  generateLead7d         Int      @default(0) @map("generate_lead_7d")
+  leadConversionPct      Float    @default(0) @map("lead_conversion_pct")
+  gscImpressions7d       Int      @default(0) @map("gsc_impressions_7d")
+  gscClicks7d            Int      @default(0) @map("gsc_clicks_7d")
+  gscTopQueries          Json?    @map("gsc_top_queries")
+  naverImpressions30d    Int?     @map("naver_impressions_30d")
+  naverClicks30d         Int?     @map("naver_clicks_30d")
+  naverCtrPct            Float?   @map("naver_ctr_pct")
+  naverIndexedPages      Int?     @map("naver_indexed_pages")
+  naverCrawlRestricted   Int?     @map("naver_crawl_restricted")
+  naverSeoWarnings       Int?     @map("naver_seo_warnings")
+  naverSnapshotDate      String?  @map("naver_snapshot_date")
+  waitlist9900Total      Int      @default(0) @map("waitlist_9900_total")
+  waitlist9900Last7d     Int      @default(0) @map("waitlist_9900_last_7d")
+  activeWeeklySubs       Int      @default(0) @map("active_weekly_subs")
+  weeklySentLast7d       Int      @default(0) @map("weekly_sent_last_7d")
+  backlinksCompleted     Int      @default(0) @map("backlinks_completed")
+  monetizationPhase      String?  @map("monetization_phase")
+  overallOk              Boolean  @default(true) @map("overall_ok")
+  rawSnapshot            Json?    @map("raw_snapshot")
+  createdAt              DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([metricDate], map: "idx_ops_daily_metrics_date")
+  @@map("ops_daily_metrics")
+}
+
+model OpsChangeLog {
+  id                String    @id @default(cuid())
+  changeDate        String    @map("change_date") // KST YYYY-MM-DD
+  category          String    @default("SEO") // SEO, FUNNEL_UX, INDEXING, MONETIZATION, TRACKING, BACKLINK, BUGFIX
+  caseCode          String?   @map("case_code")
+  title             String
+  summary           String    @db.Text
+  targetPath        String?   @map("target_path")
+  filesChanged      String[]  @default([]) @map("files_changed")
+  gitCommit         String?   @map("git_commit")
+  prUrl             String?   @map("pr_url")
+  status            String    @default("PR_OPEN") // PR_OPEN, MERGED, DEPLOYED, CLOSED
+  baselineMetrics   Json?     @map("baseline_metrics")
+  outcome14dMetrics Json?     @map("outcome_14d_metrics")
+  outcomeSummary    String?   @map("outcome_summary") @db.Text
+  evaluatedAt       DateTime? @map("evaluated_at") @db.Timestamptz(6)
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([changeDate], map: "idx_ops_change_logs_date")
+  @@index([status, evaluatedAt], map: "idx_ops_change_logs_status_eval")
+  @@map("ops_change_logs")
+}
+
 
 
