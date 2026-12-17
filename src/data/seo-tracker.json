@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "updatedAt": "2026-12-04T00:08:02.403Z",
+  "updatedAt": "2026-12-17T00:04:56.241Z",
   "policy": {
     "cooldownDays": 14,
     "rejectSnoozeDays": 7,
@@ -121,7 +121,7 @@
       "id": "p01",
       "slug": "naver-place-rank-checker-free",
       "url": "https://www.postsyncapp.com/blog/naver-place-rank-checker-free",
-      "title": "네이버 플레이스 순위 확인 무료 사이트 5곳 비교 · 시크릿모드 차이 (2026)",
+      "title": "[CASE_8] /blog/naver-place-rank-checker-free 네이버 저CTR(0.7%)·구글 46위 개선 및 /place 전환 CTA 강화",
       "sourceFile": "src/lib/pSeoPlacePosts.ts",
       "type": "pseo",
       "primaryKeyword": "플레이스 순위 체크 무료 사이트",
@@ -132,12 +132,17 @@
         "네이버 플레이스 순위 조회 무료 사이트"
       ],
       "publishedAt": "2026-11-06",
-      "lastModifiedAt": "2026-11-24",
+      "lastModifiedAt": "2026-12-17",
       "history": [
         {
           "date": "2026-11-13",
           "caseCode": "CASE_2",
           "summary": "네이버 노출 1,363회 대비 CTR 0.4% 개선 및 '플레이스 순위 체크 무료' 키워드 연계 Title·Excerpt·도입부 개편"
+        },
+        {
+          "date": "2026-12-17",
+          "caseCode": "CASE_8",
+          "summary": "네이버 3,746회 노출(CTR 0.7%) 및 구글 208회 노출(46.7위) 핵심 유입 글의 타이틀(33자 모바일 절단 방지)·메타설명 CTR 훅 최적화, AEO 3원칙 요약 박스 추가, /place·/utm·/adcheck 전환 CTA 및 최신 날짜(2026-12-17) 갱신"
         }
       ]
     },
