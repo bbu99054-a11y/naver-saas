@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "updatedAt": "2026-12-17T00:04:56.241Z",
+  "updatedAt": "2026-12-21T00:04:15.663Z",
   "policy": {
     "cooldownDays": 14,
     "rejectSnoozeDays": 7,
@@ -43,7 +43,7 @@
       "id": "tool-place",
       "slug": "/place",
       "url": "https://www.postsyncapp.com/place",
-      "title": "플레이스 순위 체크 무료 · 네이버 플레이스 순위 확인 & 1위 비교",
+      "title": "플레이스 순위 체크 무료 · 1위 비교 조회 | PostSync",
       "sourceFile": "public/place.html",
       "type": "tool",
       "isPlaceCore": true,
@@ -55,12 +55,17 @@
         "스마트플레이스 순위 조회"
       ],
       "publishedAt": "2026-08-01",
-      "lastModifiedAt": "2026-11-24",
+      "lastModifiedAt": "2026-12-21",
       "history": [
         {
           "date": "2026-11-13",
           "caseCode": "CASE_2",
           "summary": "GSC 0클릭 고노출 키워드('플레이스 순위 체크 무료' 78회 등) 및 네이버 저CTR(1.1%) 개선을 위해 Title·Meta·H1·도입부 CTR 후킹 최적화 및 인쇄 템플릿 H1 중복 문자열 제거"
+        },
+        {
+          "date": "2026-12-21",
+          "caseCode": "CASE_8",
+          "summary": "네이버 최다 노출 페이지 /place(4,427회 · CTR 0.6%)의 Title·Meta Description 말줄임 제거 및 누락 블로그 2편 내부링크 보강"
         }
       ]
     },

@@ -22,14 +22,14 @@ function toRfc822(dateInput: string): string {
 
 export async function GET() {
   const baseUrl = 'https://www.postsyncapp.com'
-  const buildDate = new Date('2026-12-15T05:00:00.000Z').toUTCString()
+  const buildDate = new Date('2026-12-21T00:00:00.000Z').toUTCString()
 
   const coreAndIndustryItems = [
     {
-      title: '플레이스 순위 체크 무료 · 네이버 플레이스 순위 확인 & 1위 비교 | PostSync',
+      title: '플레이스 순위 체크 무료 · 1위 비교 조회 | PostSync',
       link: `${baseUrl}/place`,
       description:
-        '회원가입 없이 키워드와 상호명 입력만으로 네이버 플레이스 실시간 1~20위 순위와 1위 매장 대비 리뷰·예약·저장수 차이를 3초 만에 실측 진단합니다.',
+        '가입 없이 3초 만에 네이버 플레이스 1~20위 실시간 순위를 조회하세요. 1위 매장과의 리뷰 차이, 월간 검색량까지 무료 비교합니다.',
       pubDate: buildDate,
       category: '무료 웹툴',
     },
