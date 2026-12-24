@@ -22,7 +22,8 @@ function toRfc822(dateInput: string): string {
 
 export async function GET() {
   const baseUrl = 'https://www.postsyncapp.com'
-  const buildDate = new Date('2026-12-21T00:00:00.000Z').toUTCString()
+  const coreBuildDate = new Date('2026-12-21T00:00:00.000Z').toUTCString()
+  const buildDate = new Date('2026-12-24T00:00:00.000Z').toUTCString()
 
   const coreAndIndustryItems = [
     {
@@ -30,14 +31,14 @@ export async function GET() {
       link: `${baseUrl}/place`,
       description:
         '가입 없이 3초 만에 네이버 플레이스 1~20위 실시간 순위를 조회하세요. 1위 매장과의 리뷰 차이, 월간 검색량까지 무료 비교합니다.',
-      pubDate: buildDate,
+      pubDate: coreBuildDate,
       category: '무료 웹툴',
     },
     {
-      title: '네이버 영수증 리뷰 QR코드 만들기 · 무료 매장 안내판 A6 바로 인쇄',
+      title: '네이버 영수증 리뷰 QR코드 만들기 · A6 무료 인쇄',
       link: `${baseUrl}/utm`,
       description:
-        '테이블·카운터용 네이버 스마트플레이스 영수증 리뷰·저장하기·쿠폰 직행 QR코드와 인쇄용 A6 안내판을 10초 만에 제작합니다.',
+        '가입 없이 10초 완성! 플레이스 링크만 넣으면 매장용 영수증 리뷰·저장하기·쿠폰 QR과 인쇄용 A6 안내판을 무료로 만듭니다. 서버 전송 0건.',
       pubDate: buildDate,
       category: '무료 웹툴',
     },
@@ -46,7 +47,7 @@ export async function GET() {
       link: `${baseUrl}/adcheck`,
       description:
         '의료법·변호사법·세무사법·식품표시광고법 기준 온라인 금칙어를 1초 만에 검사하고 안전 표현으로 치환합니다.',
-      pubDate: buildDate,
+      pubDate: coreBuildDate,
       category: '무료 웹툴',
     },
     {
@@ -54,7 +55,7 @@ export async function GET() {
       link: `${baseUrl}/reply`,
       description:
         '상세설명 2,000자 초안과 영수증 리뷰 맞춤 답글 3종, 주간 새소식 공지를 회원가입 없이 무료로 작성합니다.',
-      pubDate: buildDate,
+      pubDate: coreBuildDate,
       category: '무료 웹툴',
     },
     {
@@ -62,14 +63,14 @@ export async function GET() {
       link: `${baseUrl}/guide/ad-law-2026`,
       description:
         '의료법 제56조, 변호사 광고규정, 세무사회 광고규정, 표시광고법 위반 사례와 안전 표현 기준 총정리.',
-      pubDate: buildDate,
+      pubDate: coreBuildDate,
       category: '가이드 백서',
     },
     ...INDUSTRY_PLACE_LIST.map((ind) => ({
       title: ind.metaTitle,
       link: `${baseUrl}/place/${ind.slug}`,
       description: ind.answerFirstSummary,
-      pubDate: buildDate,
+      pubDate: coreBuildDate,
       category: `업종별 진단 (${ind.shortName})`,
     })),
   ]

@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "updatedAt": "2026-12-21T00:04:15.663Z",
+  "updatedAt": "2026-12-24T00:03:44.611Z",
   "policy": {
     "cooldownDays": 14,
     "rejectSnoozeDays": 7,
@@ -73,7 +73,7 @@
       "id": "tool-utm",
       "slug": "/utm",
       "url": "https://www.postsyncapp.com/utm",
-      "title": "네이버 영수증 리뷰 QR코드 만들기 · 매장 A6 안내판 무료 인쇄 | PostSync",
+      "title": "네이버 영수증 리뷰 QR코드 만들기 · A6 무료 인쇄",
       "sourceFile": "public/utm.html",
       "type": "tool",
       "isPlaceCore": true,
@@ -84,8 +84,14 @@
         "매장 리뷰 안내판"
       ],
       "publishedAt": "2026-08-01",
-      "lastModifiedAt": "2026-11-24",
-      "history": []
+      "lastModifiedAt": "2026-12-24",
+      "history": [
+        {
+          "date": "2026-12-24",
+          "caseCode": "CASE_8",
+          "summary": "네이버 2,308회 노출(CTR 0.3%) /utm 페이지의 타이틀을 48자→30자로 압축하고 메타설명·OG·dateModified·조판(text-wrap/38rem)을 개선했으며, 미색인·저노출 리뷰/QR/저장하기 블로그 4편 내부링크와 스마트플레이스 FAQ를 보강하고 sitemap·rss의 /utm 갱신일을 2026-12-24로 동기화"
+        }
+      ]
     },
     {
       "id": "tool-reply",

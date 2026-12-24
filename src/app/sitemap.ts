@@ -23,7 +23,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}/utm`,
-      lastModified: toolLastModified,
+      lastModified: new Date('2026-12-24T00:00:00.000Z'),
       changeFrequency: 'weekly',
       priority: 0.85,
     },
