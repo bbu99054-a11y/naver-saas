@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "updatedAt": "2026-12-24T00:03:44.611Z",
+  "updatedAt": "2026-12-28T00:03:15.319Z",
   "policy": {
     "cooldownDays": 14,
     "rejectSnoozeDays": 7,
@@ -114,7 +114,7 @@
       "id": "tool-adcheck",
       "slug": "/adcheck",
       "url": "https://www.postsyncapp.com/adcheck",
-      "title": "스마트플레이스 소개글 글자수 · 광고법 금칙어 무료 검사기 (2026) | PostSync",
+      "title": "[CASE_8] /adcheck 네이버 저CTR(0%) 타이틀·메타 압축 및 고단가 업종 내부링크 6건 보강",
       "sourceFile": "public/adcheck.html",
       "type": "tool",
       "isPlaceCore": true,
@@ -125,8 +125,14 @@
         "의료법 광고 심의"
       ],
       "publishedAt": "2026-08-01",
-      "lastModifiedAt": "2026-11-24",
-      "history": []
+      "lastModifiedAt": "2026-12-28",
+      "history": [
+        {
+          "date": "2026-12-28",
+          "caseCode": "CASE_8",
+          "summary": "네이버 247회 노출(CTR 0%) 및 상위 쿼리 9위 네이버 금칙어 사이트(CTR 33.3%) 대응 /adcheck 타이틀 50자→28자 압축, 메타·OG·dateModified(2026-12-28)·초기 모드 라벨 오류 수정·조판(text-wrap/38rem/font-synthesis) 적용, 미색인 고단가 업종·상세설명 가이드 6건 내부링크 및 /place 순위진단 CTA 추가, sitemap·rss /adcheck 갱신일 동기화"
+        }
+      ]
     },
     {
       "id": "p01",
