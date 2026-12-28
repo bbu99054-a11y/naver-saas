@@ -29,7 +29,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}/adcheck`,
-      lastModified: toolLastModified,
+      lastModified: new Date('2026-12-28T00:00:00.000Z'),
       changeFrequency: 'weekly',
       priority: 0.85,
     },

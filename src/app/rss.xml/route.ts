@@ -23,7 +23,8 @@ function toRfc822(dateInput: string): string {
 export async function GET() {
   const baseUrl = 'https://www.postsyncapp.com'
   const coreBuildDate = new Date('2026-12-21T00:00:00.000Z').toUTCString()
-  const buildDate = new Date('2026-12-24T00:00:00.000Z').toUTCString()
+  const utmBuildDate = new Date('2026-12-24T00:00:00.000Z').toUTCString()
+  const buildDate = new Date('2026-12-28T00:00:00.000Z').toUTCString()
 
   const coreAndIndustryItems = [
     {
@@ -39,15 +40,15 @@ export async function GET() {
       link: `${baseUrl}/utm`,
       description:
         '가입 없이 10초 완성! 플레이스 링크만 넣으면 매장용 영수증 리뷰·저장하기·쿠폰 QR과 인쇄용 A6 안내판을 무료로 만듭니다. 서버 전송 0건.',
-      pubDate: buildDate,
+      pubDate: utmBuildDate,
       category: '무료 웹툴',
     },
     {
-      title: '스마트플레이스 소개글 금칙어 검사 · 2,000자 무료 진단',
+      title: '네이버 광고법 금칙어 검사기 · 소개글 글자수 무료',
       link: `${baseUrl}/adcheck`,
       description:
-        '의료법·변호사법·세무사법·식품표시광고법 기준 온라인 금칙어를 1초 만에 검사하고 안전 표현으로 치환합니다.',
-      pubDate: coreBuildDate,
+        '가입 없이 1초 검사 · 서버 전송 0건. 의료법·변호사법·세무사법·스마트플레이스 금지어를 자동 검출하고 합법 대체어·조사까지 즉시 치환합니다.',
+      pubDate: buildDate,
       category: '무료 웹툴',
     },
     {
