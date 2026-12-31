@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "updatedAt": "2026-12-28T00:03:15.319Z",
+  "updatedAt": "2026-12-31T00:03:33.405Z",
   "policy": {
     "cooldownDays": 14,
     "rejectSnoozeDays": 7,
@@ -437,7 +437,7 @@
       "id": "17",
       "slug": "naver-place-rank-algorithm-2026",
       "url": "https://www.postsyncapp.com/blog/naver-place-rank-algorithm-2026",
-      "title": "2026 네이버 스마트플레이스 상위노출 알고리즘 5대 핵심 공식 (실제 1위 매장의 데이터 해부)",
+      "title": "네이버 플레이스 상위노출 알고리즘 5가지 (2026)",
       "sourceFile": "src/lib/blogData.ts",
       "type": "blog",
       "primaryKeyword": "네이버 스마트플레이스 상위노출 알고리즘",
@@ -446,8 +446,14 @@
         "플레이스 상위노출 공식"
       ],
       "publishedAt": "2026-09-25",
-      "lastModifiedAt": "2026-11-24",
-      "history": []
+      "lastModifiedAt": "2026-12-31",
+      "history": [
+        {
+          "date": "2026-12-31",
+          "caseCode": "CASE_8",
+          "summary": "네이버 253회 노출(CTR 0%)·65자 절단 타이틀을 29자(전체 40자)로 압축하고, 메타설명·AEO 요약·강남역 치과 실측 근거·미색인 블로그 2편 및 /reply 내부링크 보강, date(2026-12-31) 갱신으로 sitemap·rss·JSON-LD 자동 동기화"
+        }
+      ]
     },
     {
       "id": "home",
